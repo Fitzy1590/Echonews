@@ -45,3 +45,17 @@ class FeedParserTest {
         assertEquals(3, mergeItems(i, i + i[0].copy(guid = "new")).size)
     }
 }
+
+// REAL Google News response recorded 2026-11-28 (trimmed to 5 items). Personal, non-commercial feed per Google's notice.
+class GoogleNewsFixtureTest {
+    @Test fun parsesRecordedFeed() {
+        val f = FeedParser.parse(javaClass.getResource("/feeds/gnews_search_technology.xml")!!.readText())
+        assertEquals(5, f.items.size)
+        f.items.forEach {
+            assertTrue(it.guid.isNotBlank() && it.title.isNotBlank() && it.summary.isNotBlank())
+            assertNotNull(it.publishedAt); assertNotNull(it.sourceName)
+            // F1-AC6: link is a Google article URL, not the publisher's (HTTP GET returns an app page, not a redirect)
+            assertTrue(it.link.startsWith("https://news.google.com/rss/articles/"))
+        }
+    }
+}

@@ -9,7 +9,7 @@ Items marked **UNKNOWN** are unverified and must be resolved by a fixture/test b
 - **F1-AC3** Given a malformed or non-XML response, When parsing, Then no crash; the feed shows an error state and prior cached items remain.
 - **F1-AC4** Given duplicate `guid`/`link` across refreshes, When merging, Then exactly one row exists per item.
 - **F1-AC5** Given built-in categories (Top Stories, Tech, World, Finance, Science, Custom), When the app first launches, Then each is selectable; Custom accepts user feeds.
-- **F1-AC6 (UNKNOWN)** Google News item `link` values may be Google redirect URLs rather than publisher URLs. Resolution strategy must be proven against a recorded fixture before F2 depends on it.
+- **F1-AC6 (ESTABLISHED 2026-11-28)** Google News item `link` values are `https://news.google.com/rss/articles/CBM…` URLs, not publisher URLs; a plain HTTP GET with redirects returns a 200 Google News app page (~590 KB), not the article. Therefore Given a Google News item, When the user opens it, Then Clean Reader is unavailable until a resolution strategy is chosen by the user (see ARCHITECTURE §7); Full Web mode loads the Google link in a WebView. Recorded fixture: `src/test/resources/feeds/gnews_search_technology.xml`.
 
 ## F2 — Reader (`src/components/reader/ArticleReader.kt`)
 - **F2-AC1** Given an article URL, When opened, Then Clean Reader renders extracted title, byline, lead image, and body as ad-free HTML in Merriweather.

@@ -75,7 +75,7 @@ Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded 
 
 | Risk | Tag | Mitigation |
 |---|---|---|
-| Google News `link` may be a redirect, not the publisher URL | UNCERTAIN | Record a fixture first; resolve strategy before F2 |
+| Google News `link` is NOT the publisher URL; plain GET returns an app page (verified 2026-11-28) | ESTABLISHED | USER DECISION needed: (a) Full Web WebView only for GNews items, (b) decode Google's article token via an undocumented endpoint (fragile, may break/violate ToS), (c) prefer direct publisher RSS feeds for Clean Reader/TTS and keep GNews for discovery |
 | Readability on arbitrary sites yields junk/paywall stubs | PLAUSIBLE | <200 char fallback to Full Web; per-domain fixtures |
 | Copyright/ToS of extract+TTS of publisher text | UNKNOWN | Personal-use only, no server caching; user decision |
 | Gapless < 10 ms across chunk files | UNCERTAIN | Instrumented gap measurement; adjust chunking |
