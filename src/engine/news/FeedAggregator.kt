@@ -11,6 +11,7 @@ import javax.xml.parsers.DocumentBuilderFactory
 data class FeedItem(
     val guid: String, val title: String, val link: String,
     val publishedAt: Long?, val sourceName: String?, val summary: String,
+    val sourceUrl: String? = null,
 )
 data class ParsedFeed(val title: String, val items: List<FeedItem>)
 class FeedParseException(msg: String, cause: Throwable? = null) : Exception(msg, cause)
@@ -40,7 +41,8 @@ object FeedParser {
     private fun rssItem(e: Element): FeedItem {
         val link = e.text("link")
         return FeedItem(e.text("guid").ifEmpty { link }, e.text("title"), link,
-            parseDate(e.text("pubDate")), e.text("source").ifEmpty { null }, plain(e.text("description")))
+            parseDate(e.text("pubDate")), e.text("source").ifEmpty { null }, plain(e.text("description")),
+            e.kids("source").firstOrNull()?.getAttribute("url")?.ifEmpty { null })
     }
     private fun atomItem(e: Element): FeedItem {
         val link = e.kids("link").firstOrNull { it.getAttribute("rel").let { r -> r.isEmpty() || r == "alternate" } }?.getAttribute("href").orEmpty()

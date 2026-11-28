@@ -4,7 +4,7 @@ import org.jsoup.Jsoup
 
 /** Pure, deterministic. Order: DOM strip -> line strip -> speech normalization (ARCHITECTURE §4). */
 object ArticleSanitizer {
-    private val junkSelector = listOf(
+    internal val junkSelector = listOf(
         "script", "style", "noscript", "figcaption", "aside", "form", "nav", "footer", "iframe", "button",
     ).plus(listOf("cookie", "consent", "gdpr", "share", "social", "sponsor", "promo", "newsletter", "related")
         .flatMap { listOf("[class*=$it]", "[id*=$it]") }).joinToString(",")

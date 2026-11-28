@@ -42,7 +42,7 @@ Boundary rule: `ArticleSanitizer` and the feed parser are pure and JVM-unit-test
 ## 3. Schemas (Room)
 
 - `feed(id, title, url, kind[RSS|ATOM|GNEWS_QUERY], category, query?, etag?, lastModified?, lastFetchedAt?)`
-- `feed_item(id, feedId, guid, link, title, sourceName, summary, publishedAt, fetchedAt)` — unique(feedId, guid ?: link)
+- `feed_item(id, feedId, guid, link, title, sourceName, sourceUrl, summary, publishedAt, fetchedAt)` — unique(feedId, guid ?: link)
 - `queue_entry(id, itemId, position, state[QUEUED|SYNTH|READY|PLAYED], audioPaths[], durationMs?)`
 - `playback_state(queueIndex, positionMs, speed, sleepTimerEndsAt?, provider)`
 
@@ -75,7 +75,7 @@ Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded 
 
 | Risk | Tag | Mitigation |
 |---|---|---|
-| Google News `link` is NOT the publisher URL; plain GET returns an app page (verified 2026-11-28) | ESTABLISHED | USER DECISION needed: (a) Full Web WebView only for GNews items, (b) decode Google's article token via an undocumented endpoint (fragile, may break/violate ToS), (c) prefer direct publisher RSS feeds for Clean Reader/TTS and keep GNews for discovery |
+| Google News `link` is NOT the publisher URL (verified 2026-11-28) | ESTABLISHED | DECIDED (option c): discovery only; resolve via publisher RSS title match (§9) |
 | Readability on arbitrary sites yields junk/paywall stubs | PLAUSIBLE | <200 char fallback to Full Web; per-domain fixtures |
 | Copyright/ToS of extract+TTS of publisher text | UNKNOWN | Personal-use only, no server caching; user decision |
 | Gapless < 10 ms across chunk files | UNCERTAIN | Instrumented gap measurement; adjust chunking |
@@ -84,3 +84,9 @@ Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded 
 ## 8. Diagnostics (default OFF)
 
 `DiagnosticLog` is a no-op unless the Settings toggle is on. When on: timestamped events to a bounded ring file. "Export Diagnostic Package" compiles device/app metadata + sanitized state + log into one `.txt`; redaction filter maps tokens, API keys, `SWID`, `ESPN_S2`, cookies, passwords → `[REDACTED]`.
+
+## 9. Publisher resolution (decision 2026-11-28, option c)
+
+`PublisherResolver` (`src/engine/news/PublisherResolver.kt`): GNews item -> `sourceUrl` homepage -> `<link rel=alternate>` feeds (<=3, https) -> parse with `FeedParser` -> `matchByTitle` -> publisher `link`. Per-session cache keyed by homepage (empty results are not cached). No Google token decoding.
+`ArticleExtractor` (`src/engine/news/ArticleExtractor.kt`): Jsoup paragraph extractor -> `Ok(title, byline, cleanHtml, text)` or `NeedsFullWeb(PAYWALL|TOO_SHORT|SCRIPT_REQUIRED)`. Clean HTML is rebuilt from escaped text only (no scripts/attributes). PlaylistController consumes `NeedsFullWeb`/null as "skip with Full Web action" (F5-AC9).
+Unvalidated: both modules are tested on synthetic HTML only (publisher hosts are not in this environment's network allowlist).

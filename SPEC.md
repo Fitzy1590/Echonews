@@ -9,12 +9,13 @@ Items marked **UNKNOWN** are unverified and must be resolved by a fixture/test b
 - **F1-AC3** Given a malformed or non-XML response, When parsing, Then no crash; the feed shows an error state and prior cached items remain.
 - **F1-AC4** Given duplicate `guid`/`link` across refreshes, When merging, Then exactly one row exists per item.
 - **F1-AC5** Given built-in categories (Top Stories, Tech, World, Finance, Science, Custom), When the app first launches, Then each is selectable; Custom accepts user feeds.
-- **F1-AC6 (ESTABLISHED 2026-11-28)** Google News item `link` values are `https://news.google.com/rss/articles/CBM…` URLs, not publisher URLs; a plain HTTP GET with redirects returns a 200 Google News app page (~590 KB), not the article. Therefore Given a Google News item, When the user opens it, Then Clean Reader is unavailable until a resolution strategy is chosen by the user (see ARCHITECTURE §7); Full Web mode loads the Google link in a WebView. Recorded fixture: `src/test/resources/feeds/gnews_search_technology.xml`.
+- **F1-AC6 (ESTABLISHED 2026-11-28)** Google News item `link` values are `https://news.google.com/rss/articles/CBM…` URLs, not publisher URLs; a plain HTTP GET returns a ~590 KB Google News app page, not a redirect, and neither the feed nor that page contains the publisher URL (the feed gives only `<source url>` = publisher homepage). Decision (user, option c): Google News is for discovery only; see F7. Recorded fixture: `src/test/resources/feeds/gnews_search_technology.xml`.
 
 ## F2 — Reader (`src/components/reader/ArticleReader.kt`)
 - **F2-AC1** Given an article URL, When opened, Then Clean Reader renders extracted title, byline, lead image, and body as ad-free HTML in Merriweather.
 - **F2-AC2** Given Clean Reader, When the user taps "Full Web", Then the original page loads in a WebView with one tap; tapping again returns to Clean Reader without re-fetching.
 - **F2-AC3** Given extraction yields < 200 characters of body, When rendering, Then the app falls back to Full Web mode and disables "Play Story" with an explanatory label.
+- **F2-AC5** Given a page behind a hard paywall (JSON-LD `isAccessibleForFree:false` with a teaser < 800 chars), a script-only page (`noscript` asks to enable JavaScript), or < 200 chars of body, When extracting, Then the result is `NeedsFullWeb(reason)` and no raw markup is ever passed to TTS.
 - **F2-AC4** Given Clean Reader HTML, When rendered, Then JavaScript is disabled in the reader WebView and remote scripts never execute.
 
 ## F3 — Sanitizer (`src/engine/text/ArticleSanitizer.kt`)
@@ -41,7 +42,15 @@ Items marked **UNKNOWN** are unverified and must be resolved by a fixture/test b
 - **F5-AC5** Given speed control, When set between 1.0x and 2.5x, Then playback speed changes without pitch shift and the value persists.
 - **F5-AC6** Given a sleep timer (preset durations + end-of-story), When it expires, Then playback stops and the queue position is saved.
 - **F5-AC7** Given Bluetooth/wired headset disconnect, When it happens during playback, Then playback pauses (does not blast on speaker).
+- **F5-AC9** Given the next queued story is `NeedsFullWeb` or unresolvable, When advancing, Then it is skipped with an "Open in Full Web" action, playback continues to the next story, and nothing is spoken from raw markup.
 - **F5-AC8** Given an incoming call or other audio focus loss, When focus is lost, Then playback pauses and resumes per focus rules.
+
+## F7 — Publisher resolution & fallback (user decision: option c, 2026-11-28)
+- **F7-AC1** Given a Google News item with `sourceUrl` (https), When it is opened or queued, Then the resolver discovers the publisher's RSS/Atom feeds from the homepage `<link rel="alternate">` (max 3, https only), matches the story by normalized title (token Jaccard >= 0.85, >= 3 tokens, " - Source" suffix stripped), and returns the publisher's own https link; Clean Reader and TTS then run on that URL.
+- **F7-AC2** Given no match, a fetch error, a malformed feed, or a non-https source, Then the resolver returns null without throwing and the item opens in Full Web on the Google link.
+- **F7-AC3** Given a resolved publisher URL whose extraction returns `NeedsFullWeb` (F2-AC5), Then only that item falls back to Full Web.
+- **F7-AC4** Given items from direct publisher RSS feeds, Then no resolution step runs.
+- **Known limits (UNKNOWN until measured on real publishers):** hit rate (publisher has no discoverable feed, or the feed no longer holds the story); whether Google's Full Web page forwards a WebView to the publisher (**UNCERTAIN**, untested).
 
 ## F6 — HUD UI (`src/components/ui/`)
 - **F6-AC1** Given any interactive element, Then touch target >= 44dp; spacing on an 8dp grid.

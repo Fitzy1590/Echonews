@@ -17,12 +17,14 @@ Rule: a feature moves to DONE only after `./gradlew check --offline` passes.
 
 Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 || exit 2` never exits 2, because a pipeline's status is `head`'s, so test failures would not block. Phase 2 will use `bash -c 'set -o pipefail; ./gradlew check --offline 2>&1 | head -50'` with exit code 2 on failure, once `gradlew` exists.
 
-## Phase 2a — JVM engine (proof-first; 15 tests green via `./gradlew check --offline`)
+## Phase 2a — JVM engine (proof-first; 25 tests green via `./gradlew check --offline`)
 | Feature | Spec | Status |
 |---|---|---|
 | F1 Feed parser (RSS2/Atom, dedupe, GNews URL) | F1-AC1..4 | DONE (synthetic + 1 real GNews fixture) |
 | F1 Aggregator network layer, Room, categories | F1-AC5 | NOT STARTED (needs Android) |
-| F1-AC6 Google News link format | ESTABLISHED | DONE: real fixture recorded; links are not publisher URLs; strategy needs user decision |
+| F1-AC6 Google News link format | ESTABLISHED | DONE: links are not publisher URLs; option (c) chosen |
+| F7 Publisher resolver (RSS title match) | F7-AC1..4 | DONE (synthetic fixtures; real hit rate UNKNOWN) |
+| F2 Extractor + paywall/script fallback (pure part) | F2-AC1,3,5 | DONE (synthetic HTML; thresholds unvalidated) |
 | F3 Sanitizer (DOM + line + speech) | F3-AC1..7 | DONE (rule corpus is small; grow with real articles) |
 
 ## Phase 2b — Android app (blocked: no Android SDK in this container)

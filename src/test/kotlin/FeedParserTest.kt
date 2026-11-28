@@ -54,6 +54,7 @@ class GoogleNewsFixtureTest {
         f.items.forEach {
             assertTrue(it.guid.isNotBlank() && it.title.isNotBlank() && it.summary.isNotBlank())
             assertNotNull(it.publishedAt); assertNotNull(it.sourceName)
+            assertTrue(it.sourceUrl!!.startsWith("http"))
             // F1-AC6: link is a Google article URL, not the publisher's (HTTP GET returns an app page, not a redirect)
             assertTrue(it.link.startsWith("https://news.google.com/rss/articles/"))
         }
