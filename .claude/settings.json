@@ -1,0 +1,19 @@
+{
+  "outputStyle": "concise",
+  "env": {
+    "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
+  },
+  "permissions": {
+    "deny": [
+      "Read(node_modules/**)",
+      "Read(build/**)",
+      "Read(app/build/**)",
+      "Read(*.lock)",
+      "Read(./.env*)",
+      "Read(**/*.jks)",
+      "Read(**/*.p12)",
+      "Edit(.github/workflows/**)",
+      "Write(.github/workflows/**)"
+    ]
+  }
+}
