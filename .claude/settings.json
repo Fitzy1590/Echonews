@@ -3,6 +3,18 @@
   "env": {
     "CLAUDE_CODE_SUBAGENT_MODEL": "haiku"
   },
+  "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "out=$(./gradlew check --offline -q 2>&1) || { echo \"$out\" | head -50 >&2; exit 2; }"
+          }
+        ]
+      }
+    ]
+  },
   "permissions": {
     "deny": [
       "Read(node_modules/**)",
