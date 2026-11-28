@@ -27,10 +27,14 @@ Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 
 | F2 Extractor + paywall/script fallback (pure part) | F2-AC1,3,5 | DONE (synthetic HTML; thresholds unvalidated) |
 | F3 Sanitizer (DOM + line + speech) | F3-AC1..7 | DONE (rule corpus is small; grow with real articles) |
 
-## Phase 2b — Android app (blocked: no Android SDK in this container)
+## Phase 2b — Android app (compiles; lint clean; NOT run on a device/emulator)
+`./gradlew check --offline` passes (JVM tests + Android lint + `:app:assembleDebug` builds).
 | Feature | Spec | Status |
 |---|---|---|
-| F2 Reader (Jsoup extractor + WebView) | F2 | NOT STARTED |
-| F4 TTS Engine | F4 | NOT STARTED |
-| F5 Playlist / Media3 | F5 | NOT STARTED |
-| F6 HUD UI | F6 | NOT STARTED |
+| F1 Aggregator, categories, custom feeds | F1-AC1..5 | DONE (compiled; conditional GET not done) |
+| F2 Reader: Clean (JS off) / Full Web toggle, fallback | F2-AC1..5 | DONE, unverified on device (no lead image) |
+| F4 TTS: System TTS provider -> WAV chunks | F4-AC1,2,4 | DONE, unverified on device |
+| F4 Sherpa-ONNX / OpenAI providers, cloud notice | F4-AC3,5 | NOT STARTED |
+| F5 Queue, auto-advance, pre-synthesis (lookahead 2) | F5-AC1,2,3,9 | DONE (logic unit-tested; gapless < 10 ms UNMEASURED; cache cap not done) |
+| F5 Notification/lock screen, speed 1.0–2.5x, sleep timer, headset | F5-AC4..8 | DONE, unverified on device |
+| F6 HUD UI (tokens, 44dp targets, bento) | F6-AC1,2(partial),3 | DONE; fonts not bundled; contrast test not written |

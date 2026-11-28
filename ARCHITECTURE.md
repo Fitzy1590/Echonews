@@ -90,3 +90,10 @@ Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded 
 `PublisherResolver` (`src/engine/news/PublisherResolver.kt`): GNews item -> `sourceUrl` homepage -> `<link rel=alternate>` feeds (<=3, https) -> parse with `FeedParser` -> `matchByTitle` -> publisher `link`. Per-session cache keyed by homepage (empty results are not cached). No Google token decoding.
 `ArticleExtractor` (`src/engine/news/ArticleExtractor.kt`): Jsoup paragraph extractor -> `Ok(title, byline, cleanHtml, text)` or `NeedsFullWeb(PAYWALL|TOO_SHORT|SCRIPT_REQUIRED)`. Clean HTML is rebuilt from escaped text only (no scripts/attributes). PlaylistController consumes `NeedsFullWeb`/null as "skip with Full Web action" (F5-AC9).
 Unvalidated: both modules are tested on synthetic HTML only (publisher hosts are not in this environment's network allowlist).
+
+## 10. Android build (Phase 2b) — deviations from the plan above
+- Gradle: root = JVM engine (`engine/news`, `engine/text`, `engine/queue`); `:app` compiles `engine/audio` + `components/*` via `srcDirs("../src/...")`. Kotlin 2.2.20, AGP 8.13.2, compileSdk 36, Compose BOM 2025.10.01, Media3 1.8.0, OkHttp 5.1.0 (newer stable versions exist; pinned to a known-compatible set).
+- Persistence: JSON file (`QueueStore`) instead of Room (no KSP); queue + speed only. Playback position is not restored.
+- The ExoPlayer is owned by the `PlaylistController` app singleton; `PlaybackService` wraps it in a `MediaSession` (`StoryPlayer` maps next/previous to stories).
+- Not implemented: Sherpa-ONNX and OpenAI providers (F4-AC3), audio cache size cap (F5-AC3; only orphan cleanup), conditional GET (ETag), bundled Inter/Merriweather/JetBrains Mono fonts, lead image in Clean Reader, instrumented tests.
+- Progress bar = (part + fraction)/parts of the current story, not true story time.

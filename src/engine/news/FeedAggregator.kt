@@ -63,3 +63,34 @@ fun mergeItems(existing: List<FeedItem>, incoming: List<FeedItem>): List<FeedIte
     val seen = existing.mapTo(HashSet()) { it.guid }
     return existing + incoming.filter { seen.add(it.guid) }
 }
+
+data class FeedSource(val title: String, val url: String, val category: String)
+
+object DefaultFeeds {
+    const val LOCALE = "&hl=en-US&gl=US&ceid=US:en"
+    val categories = listOf("Top Stories", "Tech", "World", "Finance", "Science", "Custom")
+    val all = listOf(
+        FeedSource("Top Stories", "https://news.google.com/rss?hl=en-US&gl=US&ceid=US:en", "Top Stories"),
+        FeedSource("Tech", googleNewsSearchUrl("technology") + LOCALE, "Tech"),
+        FeedSource("World", googleNewsSearchUrl("world news") + LOCALE, "World"),
+        FeedSource("Finance", googleNewsSearchUrl("finance") + LOCALE, "Finance"),
+        FeedSource("Science", googleNewsSearchUrl("science") + LOCALE, "Science"),
+    )
+}
+
+/** https URL -> itself; any other non-blank text -> Google News search query feed. */
+fun customFeedUrl(input: String): String? {
+    val t = input.trim()
+    return when {
+        t.isEmpty() -> null
+        t.startsWith("https://") -> t
+        t.startsWith("http://") -> null
+        else -> googleNewsSearchUrl(t) + DefaultFeeds.LOCALE
+    }
+}
+
+class FeedAggregator(private val fetch: (String) -> String) {
+    fun load(url: String): Result<List<FeedItem>> = runCatching {
+        mergeItems(emptyList(), FeedParser.parse(fetch(url)).items).sortedByDescending { it.publishedAt ?: 0L }
+    }
+}

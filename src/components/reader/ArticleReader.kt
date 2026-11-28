@@ -1,0 +1,90 @@
+package components.reader
+
+import android.annotation.SuppressLint
+import android.graphics.Color as AColor
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.viewinterop.AndroidView
+import components.ui.Hud
+import components.ui.HudButton
+import components.ui.HudChip
+import engine.news.FeedItem
+
+private fun page(body: String) = """<!doctype html><html><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<style>body{background:#0B0E14;color:#D5DAE6;font-family:Merriweather,Georgia,serif;line-height:1.75;font-size:17px;margin:0;padding:16px}
+h1{font-size:1.4em;line-height:1.3;color:#E6EAF2}</style></head><body>$body</body></html>"""
+
+/** Clean Reader (JS disabled, text-only HTML) with a one-tap Full Web toggle (SPEC F2). */
+@Composable
+fun ArticleReader(
+    item: FeedItem, startInWeb: Boolean, loader: ArticleLoader,
+    onPlay: () -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+) {
+    var loaded by remember(item.guid) { mutableStateOf<Loaded?>(null) }
+    var web by remember(item.guid) { mutableStateOf(startInWeb) }
+    LaunchedEffect(item.guid) { loaded = loader.load(item) }
+    val l = loaded
+    val fallback = l as? Loaded.FullWeb
+    val showWeb = web || fallback != null
+    Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HudButton("Back", onBack)
+            HudChip("Clean", !showWeb, { if (fallback == null) web = false }, Hud.Emerald)
+            HudChip("Full Web", showWeb, { web = true }, Hud.Emerald)
+        }
+        Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            HudButton("Play Story", onPlay, primary = true)
+            HudButton("Add to Playlist", onAdd)
+        }
+        when {
+            l == null && !startInWeb -> Text("Loading article…", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+            fallback != null -> Text("Reader unavailable: ${fallback.reason}. Showing the original page.", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+            l is Loaded.Article && l.article.byline != null -> Text(l.article.byline!!, color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
+        }
+        Box(Modifier.fillMaxSize()) {
+            when {
+                showWeb -> FullWebView((l as? Loaded.Article)?.url ?: fallback?.url ?: item.link)
+                l is Loaded.Article -> CleanWebView(page(l.article.html))
+            }
+        }
+    }
+}
+
+@Composable
+private fun CleanWebView(html: String) = AndroidView(factory = { ctx ->
+    WebView(ctx).apply {
+        settings.javaScriptEnabled = false; settings.allowFileAccess = false; settings.allowContentAccess = false
+        setBackgroundColor(AColor.parseColor("#0B0E14"))
+    }
+}, update = { v -> if (v.tag != html) { v.tag = html; v.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } }, modifier = Modifier.fillMaxSize())
+
+@SuppressLint("SetJavaScriptEnabled")
+@Composable
+private fun FullWebView(url: String) = AndroidView(factory = { ctx ->
+    WebView(ctx).apply {
+        settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.allowFileAccess = false
+        setBackgroundColor(AColor.parseColor("#0B0E14"))
+        webViewClient = object : WebViewClient() {
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
+        }
+    }
+}, update = { v -> if (v.tag != url) { v.tag = url; v.loadUrl(url) } }, modifier = Modifier.fillMaxSize())

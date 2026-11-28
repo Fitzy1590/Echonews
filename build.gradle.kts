@@ -1,13 +1,19 @@
-// JVM-testable engine. Android-bound code (engine/audio, components) is excluded here;
-// it is compiled by the Android app module (Phase 2b, needs Android SDK).
-plugins { kotlin("jvm") version "2.0.21" }
-
-repositories { mavenCentral() }
+// Root = JVM-testable engine (engine/news, engine/text). Android-bound code lives in :app
+// (engine/audio, components/*) and compiles against this module.
+plugins {
+    kotlin("jvm") version "2.2.20"
+    kotlin("android") version "2.2.20" apply false
+    id("org.jetbrains.kotlin.plugin.compose") version "2.2.20" apply false
+    id("com.android.application") version "8.13.2" apply false
+}
 
 dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
     testImplementation(kotlin("test"))
 }
+
+kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
+java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 
 sourceSets {
     main { kotlin.setSrcDirs(listOf("src")); kotlin.exclude("test/**", "engine/audio/**", "components/**") }
