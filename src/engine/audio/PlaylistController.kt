@@ -115,8 +115,8 @@ class PlaylistController(
 
     /** 1-click Play Story: queue the story (if needed) and start it as soon as its audio is ready. */
     fun playNow(item: FeedItem) {
+        if (queue.entries.firstOrNull { it.item.guid == item.guid }?.state == EntryState.NEEDS_WEB) queue.get(queue.add(item).id)?.let { queue.setState(it.id, EntryState.QUEUED) }
         val e = enqueue(item)
-        if (e.state == EntryState.NEEDS_WEB) { _events.tryEmit(PlayerEvent("This story needs Full Web: ${e.detail ?: "no clean text"}", e.item)); return }
         ensureService()
         pendingPlayId = e.id
         if (e.state == EntryState.READY || e.state == EntryState.PLAYED && firstIndexOf(e.id) >= 0) startEntry(e.id) else kick()

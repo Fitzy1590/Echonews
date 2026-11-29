@@ -23,7 +23,8 @@ Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 
 | F1 Feed parser (RSS2/Atom, dedupe, GNews URL) | F1-AC1..4 | DONE (synthetic + 1 real GNews fixture) |
 | F1 Aggregator network layer, Room, categories | F1-AC5 | NOT STARTED (needs Android) |
 | F1-AC6 Google News link format | ESTABLISHED | DONE: links are not publisher URLs; option (c) chosen |
-| F7 Publisher resolver (RSS title match) | F7-AC1..4 | DONE (synthetic fixtures; real hit rate UNKNOWN) |
+| F7 Publisher resolver (RSS title match) | F7-AC1..4 | DONE but FAILED on device (0/4); demoted to fallback |
+| F7 WebView resolver (follow Google redirect, read DOM) | F7-AC5 | DONE (compiled, helpers unit-tested); NOT yet verified on device |
 | F2 Extractor + paywall/script fallback (pure part) | F2-AC1,3,5 | DONE (synthetic HTML; thresholds unvalidated) |
 | F3 Sanitizer (DOM + line + speech) | F3-AC1..7 | DONE (rule corpus is small; grow with real articles) |
 

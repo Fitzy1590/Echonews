@@ -89,6 +89,7 @@ Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded 
 
 `PublisherResolver` (`src/engine/news/PublisherResolver.kt`): GNews item -> `sourceUrl` homepage -> `<link rel=alternate>` feeds (<=3, https) -> parse with `FeedParser` -> `matchByTitle` -> publisher `link`. Per-session cache keyed by homepage (empty results are not cached). No Google token decoding.
 `ArticleExtractor` (`src/engine/news/ArticleExtractor.kt`): Jsoup paragraph extractor -> `Ok(title, byline, cleanHtml, text)` or `NeedsFullWeb(PAYWALL|TOO_SHORT|SCRIPT_REQUIRED)`. Clean HTML is rebuilt from escaped text only (no scripts/attributes). PlaylistController consumes `NeedsFullWeb`/null as "skip with Full Web action" (F5-AC9).
+Update 2026-11-29: RSS matching failed on a real device (0/4). `ArticleLoader` now tries `WebViewResolver` first (off-screen WebView follows Google's redirect, returns publisher URL + DOM via `evaluateJavascript`), then `PublisherResolver`, then Full Web. An explicit Play Story on a NEEDS_WEB entry re-queues it.
 Unvalidated: both modules are tested on synthetic HTML only (publisher hosts are not in this environment's network allowlist).
 
 ## 10. Android build (Phase 2b) — deviations from the plan above

@@ -49,7 +49,7 @@ fun QueueScreen(c: PlaylistController, onOpenWeb: (FeedItem) -> Unit, onBack: ()
                         Text(label(e.state) + (e.detail?.let { " · $it" } ?: ""), color = stateColor(e.state), fontFamily = Hud.Mono, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             if (e.state == EntryState.NEEDS_WEB) HudButton("Open in Full Web", { onOpenWeb(e.item) })
-                            if (e.state == EntryState.FAILED) HudButton("Retry", { c.retry(e.id) })
+                            if (e.state == EntryState.FAILED || e.state == EntryState.NEEDS_WEB) HudButton("Retry", { c.retry(e.id) })
                             HudButton("Remove", { c.remove(e.id) })
                         }
                     }
