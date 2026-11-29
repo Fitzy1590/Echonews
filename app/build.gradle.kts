@@ -11,8 +11,8 @@ android {
         applicationId = "com.echonews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3 // bump with every release; Android refuses an update with a lower or equal code
-        versionName = "0.2.1-alpha" // must match the GitHub release tag without the "v"
+        versionCode = 4 // bump with every release; Android refuses an update with a lower or equal code
+        versionName = "0.2.2-alpha" // must match the GitHub release tag without the "v"
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     // Updates only install over an existing app if signed with the SAME key. Supply it via env (never commit it).

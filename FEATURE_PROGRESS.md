@@ -48,3 +48,9 @@ Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 
 | Signed APK `EchoNews-0.2.0-alpha.apk` (versionCode 2) | BUILT and signature-verified; delivered to user; signing key exists only in the build container (not yet handed over) |
 | `v0.2.0-alpha` release with APK attached | NOT DONE (no release/asset tool; user must publish) |
 | Signing key custody | OPEN: user decides: allow handover, or create their own key via `scripts/release.sh` |
+
+## Device findings
+| Date | Build | Finding | Action |
+|---|---|---|---|
+| 2026-11-29 | 0.2.0 | Play Story: "Publisher article not found in its feed" on 4/4 stories (RSS title match) | Added WebView resolver (0.2.1) |
+| 2026-11-29 | 0.2.1 | Play Story appears to do nothing; banner "Could not open the publisher page"; no progress feedback; sequential 25 s timeouts | 0.2.2: sized+resumed WebView, 15 s timeout, reasons in the error text, "Preparing audio" status, Diagnostics (Updates > Diagnostics, default OFF, redacted export) |

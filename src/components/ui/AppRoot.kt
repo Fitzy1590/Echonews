@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.echonews.EchoNewsApp
 import components.reader.ArticleReader
 import engine.news.DefaultFeeds
@@ -54,6 +55,8 @@ fun AppRoot(app: EchoNewsApp) {
     val errors = remember { mutableStateMapOf<String, String>() }
     var banner by remember { mutableStateOf<String?>(null) }
     var updateDialog by remember { mutableStateOf(false) }
+    var diagDialog by remember { mutableStateOf(false) }
+    val queueNow by c.entries.collectAsStateWithLifecycle()
 
     fun load(cat: String) {
         val urls = if (cat == "Custom") custom else listOfNotNull(DefaultFeeds.all.firstOrNull { it.category == cat }?.url)
@@ -74,7 +77,10 @@ fun AppRoot(app: EchoNewsApp) {
     LaunchedEffect(banner) { if (banner != null) { delay(4000); banner = null } }
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
 
-    if (updateDialog) UpdateDialog(app.updater) { updateDialog = false }
+    if (updateDialog) UpdateDialog(app.updater, onDiagnostics = { updateDialog = false; diagDialog = true }) { updateDialog = false }
+    if (diagDialog) DiagDialog(app.prefs, header = {
+        "EchoNews v${app.updater.installed}\nQueue: " + queueNow.joinToString("; ") { "${it.state} '${it.item.title.take(40)}' ${it.detail ?: ""}" }
+    }) { diagDialog = false }
     Column(Modifier.fillMaxSize().background(Hud.Obsidian).systemBarsPadding()) {
         Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Ui, fontSize = 20.sp, modifier = Modifier.weight(1f))
@@ -89,9 +95,9 @@ fun AppRoot(app: EchoNewsApp) {
                         custom = (custom + u).distinct(); app.prefs.edit().putString("custom_feeds", JSONArray(custom).toString()).apply(); items.remove("Custom"); load("Custom"); true
                     } ?: false },
                     onRemoveFeed = { u -> custom = custom - u; app.prefs.edit().putString("custom_feeds", JSONArray(custom).toString()).apply(); load("Custom") },
-                    onOpen = { route = Route.Reader(it, false) }, onPlay = { c.playNow(it) }, onAdd = { c.enqueue(it); banner = "Added to playlist" })
+                    onOpen = { route = Route.Reader(it, false) }, onPlay = { c.playNow(it); banner = "Preparing story… this can take 10-30 s" }, onAdd = { c.enqueue(it); banner = "Added to playlist" })
                 Route.Queue -> QueueScreen(c, onOpenWeb = { route = Route.Reader(it, true) }, onBack = { route = Route.Home })
-                is Route.Reader -> ArticleReader(r.item, r.web, app.loader, onPlay = { c.playNow(r.item) },
+                is Route.Reader -> ArticleReader(r.item, r.web, app.loader, onPlay = { c.playNow(r.item); banner = "Preparing story… this can take 10-30 s" },
                     onAdd = { c.enqueue(r.item); banner = "Added to playlist" }, onBack = { route = Route.Home })
             }
         }

@@ -43,11 +43,13 @@ fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier
     val speed by c.speed.collectAsStateWithLifecycle()
     val sleep by c.sleepLabel.collectAsStateWithLifecycle()
     val now = entries.firstOrNull { it.id == nowId }
+    val preparing = entries.firstOrNull { it.state.name == "PREPARING" }
     val pending = entries.count { it.state.name == "QUEUED" || it.state.name == "PREPARING" || it.state.name == "READY" }
 
     Column(modifier.fillMaxWidth().background(Hud.Panel).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(now?.item?.title ?: "Nothing playing", color = if (now != null) Hud.Cyan else Hud.Muted, fontFamily = Hud.Ui, fontSize = 13.sp,
+            Text(now?.item?.title ?: preparing?.let { "Preparing audio: ${it.item.title}" } ?: "Nothing playing",
+                color = if (now != null) Hud.Cyan else if (preparing != null) Hud.Amber else Hud.Muted, fontFamily = Hud.Ui, fontSize = 13.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(part, color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp)
         }

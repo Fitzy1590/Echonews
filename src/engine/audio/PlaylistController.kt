@@ -14,6 +14,7 @@ import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.ExoPlayer
 import components.reader.ArticleLoader
 import components.reader.Loaded
+import engine.diag.Diag
 import engine.news.FeedItem
 import engine.queue.EntryState
 import engine.queue.QueueEntry
@@ -211,6 +212,8 @@ class PlaylistController(
 
     private suspend fun prepare(e: QueueEntry) {
         setState(e.id, EntryState.PREPARING)
+        val t0 = System.currentTimeMillis()
+        Diag.log("prep", "start ${e.item.title.take(50)} pending=${pendingPlayId == e.id}")
         try {
             when (val l = loader.load(e.item)) {
                 is Loaded.FullWeb -> { setState(e.id, EntryState.NEEDS_WEB, l.reason); announceSkip(e, l.reason); return }
@@ -218,6 +221,7 @@ class PlaylistController(
                     val a = l.article
                     val speech = ArticleSanitizer.normalizeSpeech(a.title.trimEnd('.') + ".\n" + a.text)
                     val files = tts.synthesizeStory(e.id, speech)
+                    Diag.log("prep", "synthesized ${files.size} chunk(s), ${speech.length} chars, total ${System.currentTimeMillis() - t0} ms")
                     if (queue.indexOf(e.id) < 0) { tts.purge(e.id); return } // removed while preparing
                     val items = files.mapIndexed { i, f ->
                         MediaItem.Builder().setMediaId("${e.id}#$i").setUri(Uri.fromFile(f))
@@ -233,6 +237,7 @@ class PlaylistController(
             }
         } catch (c: CancellationException) { throw c
         } catch (t: Throwable) {
+            Diag.log("prep", "FAILED ${t::class.simpleName}: ${t.message}")
             setState(e.id, EntryState.FAILED, t.message ?: "Failed")
             _events.tryEmit(PlayerEvent("Could not prepare \"${e.item.title.take(40)}\": ${t.message}"))
             if (pendingPlayId == e.id) pendingPlayId = null

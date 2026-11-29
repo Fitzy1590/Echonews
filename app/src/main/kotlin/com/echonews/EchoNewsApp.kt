@@ -14,6 +14,7 @@ import kotlinx.coroutines.SupervisorJob
 import java.io.File
 
 class EchoNewsApp : Application() {
+    override fun onCreate() { super.onCreate(); engine.diag.Diag.enabled = prefs.getBoolean("diag", false) }
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val http by lazy { Http() }
     val aggregator by lazy { FeedAggregator { http.get(it) } }

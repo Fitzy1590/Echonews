@@ -1,5 +1,6 @@
 package components.reader
 
+import engine.diag.Diag
 import engine.news.ArticleExtractor
 import engine.news.Extraction
 import engine.news.FallbackReason
@@ -21,7 +22,7 @@ sealed interface Loaded {
  */
 class ArticleLoader(
     private val get: (String) -> String,
-    private val webFetch: (suspend (String) -> Pair<String, String>?)? = null,
+    private val webFetch: (suspend (String) -> WebOutcome)? = null,
 ) {
     private val resolver = PublisherResolver { u -> runCatching { get(u) }.getOrNull() }
 
@@ -29,21 +30,28 @@ class ArticleLoader(
         val google = runCatching { URI(item.link).host == "news.google.com" }.getOrDefault(false)
         var url: String? = if (google) null else item.link
         var html: String? = null
+        Diag.log("loader", "load google=$google title=${item.title.take(50)}")
         if (google) {
-            webFetch?.let { f -> withContext(Dispatchers.Main) { f(item.link) } }?.let { (u, h) -> url = u; html = h }
+            var why = "web: not attempted"
+            when (val w = webFetch?.let { f -> withContext(Dispatchers.Main) { f(item.link) } }) {
+                is WebOutcome.Page -> { url = w.url; html = w.html }
+                is WebOutcome.Fail -> why = "web: ${w.reason}"
+                null -> {}
+            }
             if (url == null) url = withContext(Dispatchers.IO) { resolver.resolve(item) }
+            if (url == null) return Loaded.FullWeb(item.link, "Could not open the publisher page ($why; rss: no match)").also { Diag.log("loader", it.reason) }
         }
-        val target = url ?: return Loaded.FullWeb(item.link, "Could not open the publisher page")
+        val target = url ?: return Loaded.FullWeb(item.link, "No link")
         val page = html ?: withContext(Dispatchers.IO) { runCatching { get(target) }.getOrNull() }
-            ?: return Loaded.FullWeb(target, "Could not download the article")
+            ?: return Loaded.FullWeb(target, "Could not download the article").also { Diag.log("loader", it.reason) }
         return withContext(Dispatchers.Default) {
             when (val ex = ArticleExtractor.extract(page)) {
-                is Extraction.Ok -> Loaded.Article(target, ex)
+                is Extraction.Ok -> Loaded.Article(target, ex).also { Diag.log("loader", "ok text=${ex.text.length} chars") }
                 is Extraction.NeedsFullWeb -> Loaded.FullWeb(target, when (ex.reason) {
                     FallbackReason.PAYWALL -> "Paywalled article"
                     FallbackReason.SCRIPT_REQUIRED -> "Page needs JavaScript"
                     FallbackReason.TOO_SHORT -> "Not enough readable text"
-                })
+                }).also { Diag.log("loader", "needs full web: ${it.reason} (html ${page.length} chars)") }
             }
         }
     }

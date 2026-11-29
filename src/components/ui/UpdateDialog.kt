@@ -3,6 +3,7 @@ package components.ui
 import android.content.Intent
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -33,7 +34,7 @@ private sealed interface Up {
 
 /** One-tap in-app update: check GitHub Releases -> download APK -> system installer. */
 @Composable
-fun UpdateDialog(updater: Updater, onDismiss: () -> Unit) {
+fun UpdateDialog(updater: Updater, onDiagnostics: () -> Unit, onDismiss: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var st by remember { mutableStateOf<Up>(Up.Checking) }
@@ -76,6 +77,6 @@ fun UpdateDialog(updater: Updater, onDismiss: () -> Unit) {
                 else -> {}
             }
         },
-        dismissButton = { HudButton("Close", onDismiss) },
+        dismissButton = { Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) { HudButton("Diagnostics", onDiagnostics); HudButton("Close", onDismiss) } },
     )
 }
