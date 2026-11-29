@@ -21,6 +21,11 @@ class UpdatesTest {
         assertEquals("v0.3.0", Updates.pickUpdate(r, "0.2.0-alpha")!!.tag)
         assertNull(Updates.pickUpdate(r, "0.3.0")); assertNull(Updates.pickUpdate(r, "0.3.1"))
     }
+    @Test fun parsesRealGitHubResponse() { // recorded from api.github.com on 2026-11-29 (release has no APK asset yet)
+        val r = Updates.parseReleases(javaClass.getResource("/releases/echonews_releases.json")!!.readText())
+        assertTrue(r.any { it.tag == "v0.1.0-alpha" && it.prerelease && it.apkUrl == null })
+        assertNull(Updates.pickUpdate(r, "0.2.0-alpha")) // nothing newer with an APK
+    }
     @Test fun ignoresReleaseWithoutApkOrForeignHost() {
         val json = """[{"tag_name":"v9.0.0","assets":[]},
           {"tag_name":"v8.0.0","assets":[{"name":"x.apk","browser_download_url":"https://evil.example/x.apk"}]}]"""

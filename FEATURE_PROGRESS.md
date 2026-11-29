@@ -38,3 +38,12 @@ Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 
 | F5 Queue, auto-advance, pre-synthesis (lookahead 2) | F5-AC1,2,3,9 | DONE (logic unit-tested; gapless < 10 ms UNMEASURED; cache cap not done) |
 | F5 Notification/lock screen, speed 1.0–2.5x, sleep timer, headset | F5-AC4..8 | DONE, unverified on device |
 | F6 HUD UI (tokens, 44dp targets, bento) | F6-AC1,2(partial),3 | DONE; fonts not bundled; contrast test not written |
+
+## Phase 3 — Distribution
+| Item | Status |
+|---|---|
+| GitHub release `v0.1.0-alpha` (pre-release, no APK) | DONE (published by user) |
+| In-app updater (check GitHub Releases, download, system installer) | DONE; unit-tested incl. real API response; NOT run on a device |
+| Signed APK `EchoNews-0.2.0-alpha.apk` (versionCode 2) | BUILT and signature-verified; delivered to user; signing key exists only in the build container (not yet handed over) |
+| `v0.2.0-alpha` release with APK attached | NOT DONE (no release/asset tool; user must publish) |
+| Signing key custody | OPEN: user decides: allow handover, or create their own key via `scripts/release.sh` |

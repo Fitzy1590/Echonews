@@ -1,0 +1,46 @@
+[
+  {
+    "url": "https://api.github.com/repos/Fitzy1590/Echonews/releases/462062947",
+    "assets_url": "https://api.github.com/repos/Fitzy1590/Echonews/releases/462062947/assets",
+    "upload_url": "https://uploads.github.com/repos/Fitzy1590/Echonews/releases/462062947/assets{?name,label}",
+    "html_url": "https://github.com/Fitzy1590/Echonews/releases/tag/v0.1.0-alpha",
+    "id": 462062947,
+    "author": {
+      "login": "Fitzy1590",
+      "id": 199849801,
+      "node_id": "U_kgDOC-l3SQ",
+      "avatar_url": "https://avatars.githubusercontent.com/u/199849801?v=4",
+      "gravatar_id": "",
+      "url": "https://api.github.com/users/Fitzy1590",
+      "html_url": "https://github.com/Fitzy1590",
+      "followers_url": "https://api.github.com/users/Fitzy1590/followers",
+      "following_url": "https://api.github.com/users/Fitzy1590/following{/other_user}",
+      "gists_url": "https://api.github.com/users/Fitzy1590/gists{/gist_id}",
+      "starred_url": "https://api.github.com/users/Fitzy1590/starred{/owner}{/repo}",
+      "subscriptions_url": "https://api.github.com/users/Fitzy1590/subscriptions",
+      "organizations_url": "https://api.github.com/users/Fitzy1590/orgs",
+      "repos_url": "https://api.github.com/users/Fitzy1590/repos",
+      "events_url": "https://api.github.com/users/Fitzy1590/events{/privacy}",
+      "received_events_url": "https://api.github.com/users/Fitzy1590/received_events",
+      "type": "User",
+      "user_view_type": "public",
+      "site_admin": false
+    },
+    "node_id": "RE_kwDOV_E3984bioVj",
+    "tag_name": "v0.1.0-alpha",
+    "target_commitish": "main",
+    "name": "v0.1.0-alpha",
+    "draft": false,
+    "immutable": false,
+    "prerelease": true,
+    "created_at": "2026-11-28T12:12:16Z",
+    "updated_at": "2026-11-29T04:11:49Z",
+    "published_at": "2026-11-29T04:11:49Z",
+    "assets": [
+
+    ],
+    "tarball_url": "https://api.github.com/repos/Fitzy1590/Echonews/tarball/v0.1.0-alpha",
+    "zipball_url": "https://api.github.com/repos/Fitzy1590/Echonews/zipball/v0.1.0-alpha",
+    "body": "EchoNews v0.1.0-alpha (pre-release)\r\nFirst end-to-end build: Google News/RSS discovery, Clean/Full Web reader, 1-tap system-TTS playback, Media3 background playlist with pre-synthesis, speed control, sleep timer.\r\nNot yet run on a device. It compiles, passes lint and 25+ JVM tests. Gapless playback and the publisher-resolution hit rate are unmeasured. Sherpa-ONNX and OpenAI TTS, the audio cache cap and bundled fonts are not built."
+  }
+]
