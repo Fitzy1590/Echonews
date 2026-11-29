@@ -9,6 +9,8 @@ plugins {
 
 dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
+    compileOnly("org.json:json:20240303") // provided by the Android platform at runtime
+    testImplementation("org.json:json:20240303")
     testImplementation(kotlin("test"))
 }
 

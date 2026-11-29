@@ -4,6 +4,8 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -51,6 +53,7 @@ fun AppRoot(app: EchoNewsApp) {
     val loading = remember { mutableStateMapOf<String, Boolean>() }
     val errors = remember { mutableStateMapOf<String, String>() }
     var banner by remember { mutableStateOf<String?>(null) }
+    var updateDialog by remember { mutableStateOf(false) }
 
     fun load(cat: String) {
         val urls = if (cat == "Custom") custom else listOfNotNull(DefaultFeeds.all.firstOrNull { it.category == cat }?.url)
@@ -71,8 +74,13 @@ fun AppRoot(app: EchoNewsApp) {
     LaunchedEffect(banner) { if (banner != null) { delay(4000); banner = null } }
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
 
+    if (updateDialog) UpdateDialog(app.updater) { updateDialog = false }
     Column(Modifier.fillMaxSize().background(Hud.Obsidian).systemBarsPadding()) {
-        Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Ui, fontSize = 20.sp, modifier = Modifier.padding(16.dp))
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Ui, fontSize = 20.sp, modifier = Modifier.weight(1f))
+            Text("v${app.updater.installed}", color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(end = 8.dp))
+            HudChip("Updates", false, { updateDialog = true }, Hud.Cyan)
+        }
         Box(Modifier.weight(1f)) {
             when (val r = route) {
                 Route.Home -> HomeScreen(category, { category = it }, items[category], loading[category] == true, errors[category], custom,

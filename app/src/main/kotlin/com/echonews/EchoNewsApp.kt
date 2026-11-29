@@ -16,6 +16,7 @@ class EchoNewsApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val http by lazy { Http() }
     val aggregator by lazy { FeedAggregator { http.get(it) } }
+    val updater by lazy { Updater(this, http) }
     val loader by lazy { ArticleLoader { http.get(it) } }
     val prefs by lazy { getSharedPreferences("echonews", MODE_PRIVATE) }
     val controller by lazy {
