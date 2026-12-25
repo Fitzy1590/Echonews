@@ -12,6 +12,7 @@ class PlaybackService : MediaSessionService() {
     override fun onCreate() {
         super.onCreate()
         session = MediaSession.Builder(this, StoryPlayer((application as EchoNewsApp).controller)).build()
+        addSession(session!!) // no controller connects, so register here to get the media notification
     }
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
     override fun onTaskRemoved(rootIntent: Intent?) {

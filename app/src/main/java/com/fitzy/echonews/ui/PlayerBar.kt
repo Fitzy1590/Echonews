@@ -50,7 +50,7 @@ fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier
     val speed by c.speed.collectAsStateWithLifecycle()
     val sleep by c.sleepLabel.collectAsStateWithLifecycle()
     val now = entries.firstOrNull { it.id == nowId }
-    val pending = entries.count { it.state.name == "QUEUED" || it.state.name == "PREPARING" || it.state.name == "READY" }
+    val pending = entries.count { it.state.name != "PLAYED" } // skipped and failed stories stay visible
 
     val undo by c.undo.collectAsStateWithLifecycle()
     var showUndo by remember { mutableStateOf(false) }

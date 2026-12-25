@@ -33,6 +33,18 @@ open class AdBlockingClient : WebViewClient() {
 class WebViewResolver(private val context: Context) {
     private val main = Handler(Looper.getMainLooper())
 
+    private suspend fun snapshot(w: WebView): Rendered? {
+        val url = w.url?.takeIf { isPublisherUrl(it) } ?: return null
+        return withTimeoutOrNull(5_000) {
+            suspendCancellableCoroutine { cont ->
+                w.evaluateJavascript("document.documentElement.outerHTML") { raw ->
+                    val html = runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull()
+                    if (cont.isActive) cont.resume(html?.let { Rendered(url, it) })
+                }
+            }
+        }
+    }
+
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun render(url: String): Rendered? = withContext(Dispatchers.Main) {
         var web: WebView? = null
@@ -61,7 +73,7 @@ class WebViewResolver(private val context: Context) {
                     }
                     w.loadUrl(url)
                 }
-            }
+            } ?: web?.let { snapshot(it) } // ad-heavy pages may never report "finished"; read what has loaded
         } finally {
             web?.let { it.stopLoading(); it.destroy() } // a late callback sees cont inactive
         }

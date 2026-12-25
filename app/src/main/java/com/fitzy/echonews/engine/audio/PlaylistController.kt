@@ -3,7 +3,6 @@ package com.fitzy.echonews.engine.audio
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.core.content.ContextCompat
 import androidx.media3.common.AudioAttributes
 import androidx.media3.common.C
 import androidx.media3.common.MediaItem
@@ -133,16 +132,14 @@ class PlaylistController(
     fun playNow(item: FeedItem) {
         var e = enqueue(item)
         if (e.state == EntryState.NEEDS_WEB) { retry(e.id); e = queue.get(e.id) ?: return } // tapping Play tries again
-        ensureService()
         pendingPlayId = e.id
         if (e.state == EntryState.READY || e.state == EntryState.PLAYED && firstIndexOf(e.id) >= 0) startEntry(e.id) else kick()
     }
 
     fun togglePlayPause() {
-        ensureService()
         when {
             player.isPlaying -> player.pause()
-            player.mediaItemCount > 0 -> { if (player.playbackState == Player.STATE_IDLE) player.prepare(); player.play() }
+            player.mediaItemCount > 0 -> { ensureService(); if (player.playbackState == Player.STATE_IDLE) player.prepare(); player.play() }
             else -> queue.entries.firstOrNull { it.state == EntryState.QUEUED || it.state == EntryState.READY }?.let { pendingPlayId = it.id; kick() }
         }
     }
@@ -208,7 +205,8 @@ class PlaylistController(
     // ---- internals ----
     private fun setState(id: String, s: EntryState, detail: String? = null) { queue.setState(id, s, detail); publish() }
     private fun publish() { _entries.value = queue.entries; store.save(queue.entries) }
-    private fun ensureService() { ContextCompat.startForegroundService(context, Intent(context, serviceClass)) }
+    // Not startForegroundService: Android kills the app if nothing is playing within seconds. Media3 promotes the service itself.
+    private fun ensureService() { runCatching { context.startService(Intent(context, serviceClass)) } }
 
     private fun firstIndexOf(entryId: String): Int {
         for (i in 0 until player.mediaItemCount) if (player.getMediaItemAt(i).mediaId == "$entryId#0") return i
