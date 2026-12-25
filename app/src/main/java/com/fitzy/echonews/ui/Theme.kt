@@ -1,6 +1,16 @@
 package com.fitzy.echonews.ui
 
 import androidx.compose.foundation.border
+import com.fitzy.echonews.R
+import androidx.compose.ui.text.font.Font
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.material3.AlertDialog
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Arrangement
+import android.content.SharedPreferences
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.defaultMinSize
@@ -22,13 +32,31 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.foundation.background
 
-/** SPEC F6-AC2 tokens. Fonts: Inter/Merriweather/JetBrains Mono are NOT bundled yet; platform sans/serif/mono are used. */
+private class Fonts(val ui: FontFamily, val head: FontFamily)
+
+private val Inter = FontFamily(Font(R.font.inter_regular), Font(R.font.inter_semibold, FontWeight.SemiBold))
+private val Archivo = FontFamily(Font(R.font.archivo_regular), Font(R.font.archivo_extrabold, FontWeight.ExtraBold))
+private val Hanken = FontFamily(Font(R.font.hanken_regular), Font(R.font.hanken_bold, FontWeight.Bold))
+private val fonts = mapOf(
+    "bento" to Fonts(Inter, FontFamily(Font(R.font.jakarta_bold, FontWeight.Bold))),
+    "command" to Fonts(Inter, Inter),
+    "brief" to Fonts(Inter, FontFamily(Font(R.font.playfair_bold, FontWeight.Bold))),
+    "black" to Fonts(Archivo, Archivo),
+    "atlas" to Fonts(Hanken, Hanken),
+)
+
+/** Tokens of the chosen theme (F6-AC5). Reading them in a composable redraws it when the theme changes.
+ *  Emerald is the play colour and Cyan the active-item accent, whatever hue the theme gives them. */
 object Hud {
-    val Obsidian = Color(0xFF0B0E14); val Panel = Color(0xFF121723); val Tile = Color(0xFF171D2B); val Line = Color(0xFF232B3D)
-    val Fg = Color(0xFFE6EAF2); val Muted = Color(0xFF8A94A8)
-    val Emerald = Color(0xFF10B981); val Cyan = Color(0xFF00F2FE); val Amber = Color(0xFFF59E0B)
-    val OnEmerald = Color(0xFF04130D)
-    val Ui = FontFamily.SansSerif; val Mono = FontFamily.Monospace; val Reader = FontFamily.Serif
+    var palette by mutableStateOf(Palettes.all.first())
+    val Obsidian get() = Color(palette.bg); val Panel get() = Color(palette.panel); val Tile get() = Color(palette.tile)
+    val Line get() = Color(palette.line); val Fg get() = Color(palette.fg); val Muted get() = Color(palette.muted)
+    val Emerald get() = Color(palette.play); val Cyan get() = Color(palette.accent); val Amber get() = Color(palette.amber)
+    val OnEmerald get() = Color(palette.onPlay)
+    val Ui get() = fonts.getValue(palette.id).ui; val Head get() = fonts.getValue(palette.id).head
+    val Mono = FontFamily(Font(R.font.jetbrains_mono)); val Reader = FontFamily.Serif
+
+    fun select(prefs: SharedPreferences, id: String) { palette = Palettes.byId(id); prefs.edit().putString("theme", palette.id).apply() }
 }
 
 @Composable
@@ -37,6 +65,19 @@ fun HudTheme(content: @Composable () -> Unit) = MaterialTheme(
         surface = Hud.Panel, onBackground = Hud.Fg, onSurface = Hud.Fg, outline = Hud.Line),
     content = content,
 )
+
+/** Header button that opens the list of themes. */
+@Composable
+fun ThemePicker(prefs: SharedPreferences) {
+    var open by remember { mutableStateOf(false) }
+    HudButton("Theme", { open = true })
+    if (open) AlertDialog(onDismissRequest = { open = false },
+        title = { Text("Theme") },
+        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Palettes.all.forEach { p -> HudChip(p.label, p.id == Hud.palette.id, { Hud.select(prefs, p.id) }, Hud.Cyan) }
+        } },
+        confirmButton = { HudButton("Done", { open = false }, primary = true) })
+}
 
 /** 44dp-minimum touch target button (F6-AC1). */
 @Composable

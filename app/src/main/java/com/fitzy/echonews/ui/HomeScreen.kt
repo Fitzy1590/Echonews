@@ -69,7 +69,7 @@ fun HomeScreen(
                         .clickable { onOpen(s) }.padding(12.dp),
                     verticalArrangement = Arrangement.spacedBy(6.dp),
                 ) {
-                    Text(s.title, color = Hud.Fg, fontFamily = Hud.Ui, fontSize = 16.sp, maxLines = 4)
+                    Text(s.title, color = Hud.Fg, fontFamily = Hud.Head, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 16.sp, maxLines = 4)
                     Text(listOfNotNull(s.sourceName, age(s.publishedAt).ifEmpty { null }).joinToString(" · "), color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp)
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         HudButton("Play Story", { onPlay(s) }, primary = true)

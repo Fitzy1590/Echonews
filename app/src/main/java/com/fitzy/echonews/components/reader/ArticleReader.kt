@@ -1,7 +1,6 @@
 package com.fitzy.echonews.components.reader
 
 import android.annotation.SuppressLint
-import android.graphics.Color as AColor
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
 import android.webkit.WebViewClient
@@ -27,11 +26,13 @@ import com.fitzy.echonews.ui.HudButton
 import com.fitzy.echonews.ui.HudChip
 import com.fitzy.echonews.engine.news.FeedItem
 
+private fun css(argb: Long) = "#%06X".format(argb and 0xFFFFFF)
+
 private fun page(body: String) = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
-<style>body{background:#0B0E14;color:#D5DAE6;font-family:Merriweather,Georgia,serif;line-height:1.75;font-size:17px;margin:0;padding:16px}
-h1{font-size:1.4em;line-height:1.3;color:#E6EAF2}</style></head><body>$body</body></html>"""
+<style>body{background:${css(Hud.palette.bg)};color:${css(Hud.palette.fg)};font-family:Merriweather,Georgia,serif;line-height:1.75;font-size:17px;margin:0;padding:16px}
+h1{font-size:1.4em;line-height:1.3}</style></head><body>$body</body></html>"""
 
 /** Clean Reader (JS disabled, text-only HTML) with a one-tap Full Web toggle (SPEC F2). */
 @Composable
@@ -73,7 +74,7 @@ fun ArticleReader(
 private fun CleanWebView(html: String) = AndroidView(factory = { ctx ->
     WebView(ctx).apply {
         settings.javaScriptEnabled = false; settings.allowFileAccess = false; settings.allowContentAccess = false
-        setBackgroundColor(AColor.parseColor("#0B0E14"))
+        setBackgroundColor(Hud.palette.bg.toInt())
     }
 }, update = { v -> if (v.tag != html) { v.tag = html; v.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } }, modifier = Modifier.fillMaxSize())
 
@@ -82,7 +83,7 @@ private fun CleanWebView(html: String) = AndroidView(factory = { ctx ->
 private fun FullWebView(url: String) = AndroidView(factory = { ctx ->
     WebView(ctx).apply {
         settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.allowFileAccess = false
-        setBackgroundColor(AColor.parseColor("#0B0E14"))
+        setBackgroundColor(Hud.palette.bg.toInt())
         webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
         }

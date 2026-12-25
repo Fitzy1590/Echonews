@@ -9,6 +9,8 @@ import com.fitzy.echonews.engine.audio.QueueStore
 import com.fitzy.echonews.engine.audio.SystemTtsProvider
 import com.fitzy.echonews.engine.audio.TTSEngine
 import com.fitzy.echonews.engine.news.FeedAggregator
+import com.fitzy.echonews.ui.Hud
+import com.fitzy.echonews.ui.Palettes
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -20,6 +22,7 @@ class EchoNewsApp : Application() {
     val aggregator by lazy { FeedAggregator { http.get(it) } }
     val loader by lazy { ArticleLoader { http.get(it) } }
     val prefs by lazy { getSharedPreferences("echonews", MODE_PRIVATE) }
+    override fun onCreate() { super.onCreate(); Hud.palette = Palettes.byId(prefs.getString("theme", null)) }
     /** VoiceStudio first when an address is saved, then the phone's own voice (F4-AC5). */
     private fun voices(): FallbackTtsProvider {
         val system = SystemTtsProvider(this)

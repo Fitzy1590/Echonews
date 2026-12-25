@@ -50,7 +50,7 @@ fun QueueScreen(c: PlaylistController, prefs: SharedPreferences, onOpenWeb: (Fee
         LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { e ->
                 val active = e.id == nowId
-                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(4.dp)).background(if (active) Color(0x1200F2FE) else Hud.Tile)) {
+                Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(4.dp)).background(if (active) Hud.Cyan.copy(alpha = .07f) else Hud.Tile)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(if (active) Hud.Cyan else Color.Transparent))
                     Column(Modifier.weight(1f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(e.item.title, color = if (active) Hud.Cyan else Hud.Fg, fontFamily = Hud.Ui, fontSize = 14.sp, maxLines = 3)

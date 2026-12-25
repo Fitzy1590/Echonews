@@ -10,6 +10,10 @@ import com.fitzy.echonews.engine.news.readCapped
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
@@ -106,7 +110,10 @@ fun AppRoot(app: EchoNewsApp) {
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
 
     Column(Modifier.fillMaxSize().background(Hud.Obsidian).systemBarsPadding()) {
-        Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Ui, fontSize = 20.sp, modifier = Modifier.padding(16.dp))
+        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Head, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
+            ThemePicker(app.prefs)
+        }
         Box(Modifier.weight(1f)) {
             when (val r = route) {
                 Route.Home -> HomeScreen(category, { category = it }, items[category], loading[category] == true, errors[category], custom,
