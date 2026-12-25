@@ -8,6 +8,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.File
 import java.util.UUID
 import kotlin.coroutines.resume
@@ -33,7 +34,8 @@ class SystemTtsProvider(private val context: Context) : TTSProvider {
     override suspend fun synthesize(text: String, out: File) {
         val t = engine()
         withContext(Dispatchers.Main) {
-            suspendCancellableCoroutine { c ->
+            // A voice engine that never calls back would hold the whole queue in "preparing".
+            withTimeoutOrNull(180_000) { suspendCancellableCoroutine<Unit> { c ->
                 val id = UUID.randomUUID().toString()
                 t.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(utteranceId: String?) {}
@@ -46,7 +48,7 @@ class SystemTtsProvider(private val context: Context) : TTSProvider {
                     c.resumeWithException(IllegalStateException("TTS rejected request"))
                 }
                 c.invokeOnCancellation { t.stop() }
-            }
+            } } ?: error("The phone's voice stopped responding")
         }
     }
 }
