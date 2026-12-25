@@ -1,4 +1,4 @@
-import engine.news.*
+import com.fitzy.echonews.engine.news.*
 import kotlin.test.*
 
 // Fixtures are SYNTHETIC (hand-written to the RSS 2.0 / Atom 1.0 specs). Recorded real feeds

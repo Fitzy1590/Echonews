@@ -1,4 +1,4 @@
-import engine.news.*
+import com.fitzy.echonews.engine.news.*
 import kotlin.test.*
 
 // SYNTHETIC publisher fixtures: publisher hosts are not reachable from this environment.

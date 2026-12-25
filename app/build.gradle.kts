@@ -5,10 +5,10 @@ plugins {
 }
 
 android {
-    namespace = "com.echonews"
+    namespace = "com.fitzy.echonews"
     compileSdk = 36
     defaultConfig {
-        applicationId = "com.echonews"
+        applicationId = "com.fitzy.echonews"
         minSdk = 26
         targetSdk = 36
         versionCode = 1
@@ -16,15 +16,13 @@ android {
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true }
-    // Brief's repo-root paths: engine/audio + components compile here; engine/news + engine/text come from the root module.
-    sourceSets["main"].kotlin.srcDirs("../src/engine/audio", "../src/components")
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 
 kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17) } }
 
 dependencies {
-    implementation(project(":"))
+    implementation("org.jsoup:jsoup:1.18.1")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")
