@@ -1,5 +1,4 @@
-// Root = JVM-testable engine (engine/news, engine/text). Android-bound code lives in :app
-// (engine/audio, components/*) and compiles against this module.
+// Root = plain JVM module that unit-tests the Android-free sources inside :app. :app compiles them itself.
 plugins {
     kotlin("jvm") version "2.2.20"
     kotlin("android") version "2.2.20" apply false
@@ -9,6 +8,7 @@ plugins {
 
 dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     testImplementation(kotlin("test"))
 }
 
@@ -16,7 +16,12 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 java { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
 
 sourceSets {
-    main { kotlin.setSrcDirs(listOf("src")); kotlin.exclude("test/**", "engine/audio/**", "components/**") }
+    main {
+        kotlin.setSrcDirs(listOf("app/src/main/java"))
+        val base = "com/fitzy/echonews/engine"
+        kotlin.include("$base/news/**", "$base/text/**", "$base/queue/**", "$base/audio/dsp/**", "$base/audio/JumpHistory.kt",
+            "$base/audio/TtsProviders.kt", "$base/audio/TTSEngine.kt")
+    }
     test { kotlin.setSrcDirs(listOf("src/test/kotlin")); resources.setSrcDirs(listOf("src/test/resources")) }
 }
 

@@ -1,40 +1,30 @@
-# FEATURE_PROGRESS.md
+# FEATURE_PROGRESS
 
-Rule: a feature moves to DONE only after `./gradlew check --offline` passes.
+A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
-## Phase 1 — Spec Audit & Architecture
-| Item | Status |
-|---|---|
-| Repo audit (greenfield: README only) | DONE |
-| CLAUDE.md (lean) | DONE |
-| SPEC.md | DONE (draft, pending vote) |
-| ARCHITECTURE.md | DONE (draft, pending vote) |
-| .claude/rules/{news-engine,media-queue,text-sanitizer,ui-hud}.md | DONE |
-| .claude/settings.json (deny list, subagent model) | DONE |
-| .claude/settings.json Stop hook | DONE in Phase 2 (pipefail-safe; blocks with exit 2 on failed check) |
-| VOTING_CARD.html + .claude/VOTING_CARD.md | DONE |
-| **User vote** | **Option A (full suite) — received** |
+## Now (2026-12-25)
+Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_CARD.html`, concepts 1 to 6).
+- [ ] Selected concept: none yet.
 
-Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 || exit 2` never exits 2, because a pipeline's status is `head`'s, so test failures would not block. Phase 2 will use `bash -c 'set -o pipefail; ./gradlew check --offline 2>&1 | head -50'` with exit code 2 on failure, once `gradlew` exists.
+**Baseline audit of the current interface (concept 0):** same bordered tile for every item; "Play Story" and "Add to Playlist" text buttons repeat on each story; planned fonts not bundled; 6dp and 12dp spacing off the ramp; 11sp text on custom feed rows; no queue reordering.
+**The Android app has not been compiled since these changes:** the cloud session cannot reach `dl.google.com`.
+58 JVM tests pass in a copy of the Android-free sources.
 
-## Phase 2a — JVM engine (proof-first; 25 tests green via `./gradlew check --offline`)
-| Feature | Spec | Status |
+| Module | Spec | Status |
 |---|---|---|
-| F1 Feed parser (RSS2/Atom, dedupe, GNews URL) | F1-AC1..4 | DONE (synthetic + 1 real GNews fixture) |
-| F1 Aggregator network layer, Room, categories | F1-AC5 | NOT STARTED (needs Android) |
-| F1-AC6 Google News link format | ESTABLISHED | DONE: links are not publisher URLs; option (c) chosen |
-| F7 Publisher resolver (RSS title match) | F7-AC1..4 | DONE (synthetic fixtures; real hit rate UNKNOWN) |
-| F2 Extractor + paywall/script fallback (pure part) | F2-AC1,3,5 | DONE (synthetic HTML; thresholds unvalidated) |
-| F3 Sanitizer (DOM + line + speech) | F3-AC1..7 | DONE (rule corpus is small; grow with real articles) |
+| Move to `com.fitzy.echonews` | - | written; JVM sources tested, Android sources not compiled |
+| Audit fixes: short text kept, safe junk strip, size cap, failed refresh | F2-AC2, F3-AC6, F1-AC7, AC3 | tested |
+| OPML parse and write | F8-AC1..6 | tested on synthetic files; app import puts all feeds under Custom (folders not shown) |
+| Canonical URL, pounds and euros | F7-AC3, F3-AC4 | tested |
+| 32-bit float speech processing | F9-AC1..7 | tested with generated signals; not listened to; phone speed unmeasured (AC8) |
+| Engine fallback, VoiceStudio | F4-AC3..5 | tested against a stand-in server; no real VoiceStudio tried |
+| Undo history, story timeline, audio cache cap | F10, F5-AC3 | logic tested |
+| Player wiring: float output, draggable bar, undo pill, position restore, look-ahead 1 | F5, F10 | written, not compiled |
+| Screens: OPML import/export, clarity and voice settings | F8, F9-AC7 | written, not compiled |
+| Sherpa-ONNX / Piper voice | F4-AC2 | NOT STARTED: needs the native library and a voice model |
+| Conditional GET | F1-AC6 | NOT STARTED |
+| Fonts, contrast test, diagnostics export | F6, NF2 | NOT STARTED |
+| Design concept and theme | F6 | waiting for the user's pick |
+| Phone checks: story gap, time to first audio, float speed control, resolver hit rate | F5-AC2, F4-AC6, F7-AC4 | NOT DONE |
 
-## Phase 2b — Android app (compiles; lint clean; NOT run on a device/emulator)
-`./gradlew check --offline` passes (JVM tests + Android lint + `:app:assembleDebug` builds).
-| Feature | Spec | Status |
-|---|---|---|
-| F1 Aggregator, categories, custom feeds | F1-AC1..5 | DONE (compiled; conditional GET not done) |
-| F2 Reader: Clean (JS off) / Full Web toggle, fallback | F2-AC1..5 | DONE, unverified on device (no lead image) |
-| F4 TTS: System TTS provider -> WAV chunks | F4-AC1,2,4 | DONE, unverified on device |
-| F4 Sherpa-ONNX / OpenAI providers, cloud notice | F4-AC3,5 | NOT STARTED |
-| F5 Queue, auto-advance, pre-synthesis (lookahead 2) | F5-AC1,2,3,9 | DONE (logic unit-tested; gapless < 10 ms UNMEASURED; cache cap not done) |
-| F5 Notification/lock screen, speed 1.0–2.5x, sleep timer, headset | F5-AC4..8 | DONE, unverified on device |
-| F6 HUD UI (tokens, 44dp targets, bento) | F6-AC1,2(partial),3 | DONE; fonts not bundled; contrast test not written |
+**Stop hook differs from the brief on purpose.** `./gradlew check --offline 2>&1 | head -50 || exit 2` returned 0 on a failing build when tested, because the pipeline reports `head`'s result.

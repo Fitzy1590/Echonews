@@ -1,4 +1,4 @@
-import engine.news.*
+import com.fitzy.echonews.engine.news.*
 import kotlin.test.*
 
 // SYNTHETIC publisher HTML. Thresholds (200 / 800 chars) are tunable and unvalidated on real pages.
