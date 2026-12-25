@@ -1,35 +1,26 @@
-# EchoNews — Root Rules (lean; domain rules live in .claude/rules/)
+# EchoNews: Root Rules
 
-Hybrid HTML news reader + 1-tap TTS audio player. Native Android (Kotlin, Compose, Media3).
-Source of truth: `SPEC.md` (what), `ARCHITECTURE.md` (how), `FEATURE_PROGRESS.md` (status).
+Native Android news reader and audio playlist (Kotlin, Compose, Media3). App ID `com.fitzy.echonews`.
+Truth: `SPEC.md` (what), `ARCHITECTURE.md` (how), `FEATURE_PROGRESS.md` (status).
 
 ## Workflow
-1. Read `SPEC.md` + the relevant `.claude/rules/*.md` before editing. Read target files fully before diffing.
-2. Phase gate: no application code until the user votes on `VOTING_CARD.html` (Phase 1 -> Phase 2).
-3. Minimal delta: <10 changed lines per file edit where possible; no reformatting of untouched code; no unasked abstractions.
-4. Proof-first: for any RSS-parse, sanitizer, or playback bug, write a failing test/repro BEFORE the fix.
-5. A task is done only when `./gradlew check --offline` passes. Then update `FEATURE_PROGRESS.md`.
-6. Filter build output: `./gradlew build 2>&1 | head -50`.
+1. Read `SPEC.md` and the matching `.claude/rules/*.md`, then the whole target file, before editing.
+2. No app code until the user votes on `VOTING_CARD.html`.
+3. Under 10 changed lines per file edit where possible. No reformatting, no unasked abstractions.
+4. Bugs in feeds, sanitizer or playback: failing test first, then the fix.
+5. Done means `./gradlew check --offline 2>&1 | head -50` passes. Then update `FEATURE_PROGRESS.md`.
 
-## Model routing
-- Plan/spec/architecture/mockups: Opus (`--model opusplan`).
-- Code execution (diffs, parsers, services, regex, TTS): Sonnet.
-- Sub-agents (grep/glob/read/log parsing): Haiku via `CLAUDE_CODE_SUBAGENT_MODEL=haiku` (set in `.claude/settings.json`).
+## Models
+Plan with Opus (`--model opusplan`), code with Sonnet, sub-agents on Haiku (set in settings).
 
-## Domain rules (path-scoped, auto-loaded)
-- `.claude/rules/news-engine.md` — RSS/Atom/Google News ingestion, Readability extraction
-- `.claude/rules/text-sanitizer.md` — DOM + regex + speech normalization
-- `.claude/rules/media-queue.md` — TTS providers, Media3 service, playlist, pre-synthesis
-- `.claude/rules/ui-hud.md` — tokens, touch targets, typography
+## Rules (load by path)
+`news-engine`, `text-sanitizer`, `media-queue`, `audio-dsp`, `ui-hud`
 
-## Module map (repo-root-relative; mapped via Gradle `srcDir("src")`)
-- `src/engine/news/FeedAggregator.kt`
-- `src/engine/text/ArticleSanitizer.kt`
-- `src/engine/audio/TTSEngine.kt`, `src/engine/audio/PlaylistController.kt`
-- `src/components/reader/ArticleReader.kt`, `src/components/ui/`
+## Code location
+Now: `src/` and `app/src/main/kotlin/`. After Phase 2 step 1: `app/src/main/java/com/fitzy/echonews/`.
 
-## Hard prohibitions
-- Never read/write: `.env*`, `*.jks`, `*.p12`, secrets, `.github/workflows/**` (denied in settings).
-- Never log secrets/cookies/API keys; diagnostic logging is OFF by default and redacts to `[REDACTED]`.
-- Never guess feed schemas or API behavior — verify against a fixture or official doc, else mark UNKNOWN in SPEC.md.
-- No generic-AI UI: no plain gray boxes, purple-pink gradients, neon blobs, emoji buttons.
+## Never
+- Read or write `.env*`, `*.jks`, `*.p12`, secrets or `.github/workflows/**`.
+- Log secrets, cookies or keys. Diagnostic logging is off by default and redacts to `[REDACTED]`.
+- Guess a feed schema or API. Check a fixture or official docs, or mark it UNKNOWN in `SPEC.md`.
+- Ship gray boxes, purple gradients, neon blobs or emoji buttons.

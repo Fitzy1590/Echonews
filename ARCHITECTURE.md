@@ -1,99 +1,131 @@
-# EchoNews — ARCHITECTURE.md
+# EchoNews ARCHITECTURE (v4)
 
-Platform: native Android (Kotlin, Jetpack Compose, Media3, Room, OkHttp, Jsoup). Single Gradle `app` module; brief's repo-root paths are mapped with `srcDir("src")` in Phase 2.
+Native Android: Kotlin 2.2.20, Compose, Media3 1.8.0, OkHttp, Jsoup. minSdk 26, targetSdk 36.
 
 ## 1. Data flow
-
 ```
- Feed URL / Google News query
-        │  OkHttp (conditional GET: ETag / If-Modified-Since)
-        ▼
- FeedAggregator ──parse RSS2/Atom──► FeedItem ──► Room (feed_item, dedupe on guid|link)
-        │
-   user opens item
-        ▼
- ArticleFetcher (OkHttp) ──HTML──► Extractor (Jsoup + Readability heuristics) ──► Article{title,byline,leadImage,contentHtml,contentText}
-        │                                   │
-        ▼                                   ▼
- ArticleReader (Clean HTML in WebView,   ArticleSanitizer (DOM strip → regex strip → speech normalize)
-   JS off | Full Web WebView toggle)              │ speechText
-                                                  ▼
-                                   TTSEngine (TTSProvider: System | SherpaOnnx | OpenAI)
-                                                  │ chunked audio files → cache dir
-                                                  ▼
-                                   PlaylistController ──MediaItems──► ExoPlayer (Media3) in MediaSessionService
-                                                  │                          │
-                                     pre-synthesize N+1 (bounded)      notification / lock screen / BT
+RSS / Atom / Google News search / OPML import
+      │ OkHttp, https only, 5 MiB cap
+      ▼
+FeedAggregator ─► FeedItem ─► PublisherResolver (Google News items only)
+                                   │ publisher URL, or null
+                                   ▼
+                             ArticleExtractor ── NeedsFullWeb ─► WebView, or skip in queue
+                                   │ clean HTML + text
+                     ┌─────────────┴─────────────┐
+                     ▼                           ▼
+              ArticleReader              ArticleSanitizer ─► TextChunker
+                                                 │ chunks ≤ 3000 chars
+                                                 ▼
+                       TTSEngine: System TTS │ Sherpa-ONNX │ VoiceStudio
+                                                 │ PCM at the engine's own rate
+                                                 ▼
+                       SpeechDsp: 48 kHz ► shelf ► FIR ► de-esser ► limiter
+                                                 │ float WAV in cache
+                                                 ▼
+                       PlaylistController ► ExoPlayer ► MediaSessionService
+                             └ JumpHistory          └ lock screen, headset
 ```
 
-## 2. Components & boundaries
+## 2. Modules
+Target root: `app/src/main/java/com/fitzy/echonews/`. Today the code sits in `src/` under packages `engine.*`, `components.*` and `com.echonews`. The move is Phase 2 step 1, with no behaviour change.
 
-| Component | Path | Responsibility | Depends on |
-|---|---|---|---|
-| FeedAggregator | `src/engine/news/FeedAggregator.kt` | fetch, parse, dedupe, categories | OkHttp, Room |
-| ArticleReader | `src/components/reader/ArticleReader.kt` | Clean/Full toggle, extraction call | Jsoup, WebView |
-| ArticleSanitizer | `src/engine/text/ArticleSanitizer.kt` | pure text transform | none (pure Kotlin) |
-| TTSEngine | `src/engine/audio/TTSEngine.kt` | provider interface, chunking, cache | providers |
-| PlaylistController | `src/engine/audio/PlaylistController.kt` | queue persistence, pre-synthesis, player glue | Media3, Room, TTSEngine |
-| HUD UI | `src/components/ui/` | tokens + composables | Compose |
+| Target path | Role | Android-free |
+|---|---|---|
+| `engine/news/FeedAggregator.kt` | fetch, parse, dedupe | yes |
+| `engine/news/PublisherResolver.kt` | canonical URL | yes |
+| `engine/news/ArticleExtractor.kt` | readable content or fallback reason | yes |
+| `engine/news/Opml.kt` | OPML read and write | yes |
+| `engine/text/` | sanitizer, chunker | yes |
+| `engine/queue/StoryQueue.kt` | queue rules | yes |
+| `engine/audio/dsp/` | filters, WAV read and write | yes |
+| `engine/audio/JumpHistory.kt` | undo stack | yes |
+| `engine/audio/TTSEngine.kt`, `TTSProvider.kt` | engines, order, cache | no |
+| `engine/audio/PlaylistController.kt` | queue to player | no |
+| `components/reader/ArticleReader.kt` | clean view, WebView | no |
+| `ui/` | HUD and tokens | no |
 
-Boundary rule: `ArticleSanitizer` and the feed parser are pure and JVM-unit-testable (no Android types).
+Android-free files stay in a plain JVM Gradle module that points at the same folders, so their tests run without an Android SDK.
 
-## 3. Schemas (Room)
+## 3. Input schemas
+**RSS 2.0** (`rss/channel/item`): `title`, `link`, `guid` (falls back to `link`), `pubDate` (RFC 1123), `source` and `source@url`, `description` as text.
+**Atom 1.0** (`feed/entry`): `title`, `link[rel=alternate]@href`, `id`, `published` then `updated` (RFC 3339), `summary` then `content`.
+**OPML 2.0** (`opml/body/outline`): a feed is an outline with `xmlUrl`; its name is `text`, then `title`. An outline without `xmlUrl` that has children is a folder. Nested folders flatten to the nearest one.
+A `DOCTYPE` is rejected in all three, which blocks XML entity attacks.
 
-- `feed(id, title, url, kind[RSS|ATOM|GNEWS_QUERY], category, query?, etag?, lastModified?, lastFetchedAt?)`
-- `feed_item(id, feedId, guid, link, title, sourceName, sourceUrl, summary, publishedAt, fetchedAt)` — unique(feedId, guid ?: link)
-- `queue_entry(id, itemId, position, state[QUEUED|SYNTH|READY|PLAYED], audioPaths[], durationMs?)`
-- `playback_state(queueIndex, positionMs, speed, sleepTimerEndsAt?, provider)`
+## 4. Canonical URL rules
+1. Host is not `news.google.com`: use the item's link.
+2. Otherwise take `source@url` (must be `https`), read up to 3 feeds advertised on that homepage, and match by title: Jaccard 0.85 or more, at least 3 words, " - Source" suffix removed.
+3. No match: return null. The story opens in Full Web and is skipped by auto-play.
+4. After download, prefer a same-site `<link rel="canonical">` and drop tracking parameters.
 
-RSS field map: `title`←`<title>`; `link`←`<link>` (Atom: `link[@rel=alternate]/@href`); `guid`←`<guid>`/`<id>`; `publishedAt`←`<pubDate>`(RFC 822)/`<updated>`(RFC 3339); `sourceName`←`<source>` or channel title; `summary`←`<description>` stripped to text.
-
-## 4. Sanitization pipeline (deterministic, ordered)
-
-1. **DOM strip** (Jsoup, before text extraction): remove `figcaption`, `aside`, `form`, `nav`, `[class*=cookie|consent|gdpr|share|social|sponsor|promo|newsletter|related]`, `[aria-label*=cookie]`.
-2. **Line-level regex strip** (anchored, whole-line): consent ("We use cookies…", "Accept all"), disclosure ("Sponsored", "Paid content", "Advertisement", "This article contains affiliate links"), share/follow ("Share on …", "Follow us on …", "Subscribe to …"), caption credits ("Photo:", "(Getty Images)", "(AP Photo/…)"), author footer ("… is a reporter at …", "Contact … at …@…").
-3. **Speech normalization** (ordered; longest-match first): acronym map (`U.S.`→United States, `U.K.`, `E.U.`, `U.N.`), currency (`$<n>[KMBT]`→"<n> thousand|million|billion|trillion dollars", `$<n>`→"<n> dollars"), `%`→" percent", `&`→" and ", collapse whitespace.
-4. Rules are data (`sanitizer_rules` list), each with a name + golden test; every new rule requires a failing fixture first.
-
-Ambiguity: bare `US` (country vs pronoun) is NOT expanded in v1 — **PLAUSIBLE** risk of mispronunciation vs. false expansion; revisit with corpus evidence.
+Not used: decoding Google's article tokens. It relies on a private, undocumented endpoint.
 
 ## 5. Audio pipeline
+**DSP runs before playback, not during it.** Each chunk is processed once while it is prepared. This keeps the player simple, lets the filters be unit-tested on a computer, and avoids the Media3 limit below.
 
-- `interface TTSProvider { suspend fun synthesize(text: String, chunk: Int): File }`; text is split on sentence boundaries into ≤ N-char chunks (N set per provider in Phase 2 after measurement).
-- **System TTS**: `TextToSpeech.synthesizeToFile` → files. Cannot stream directly to ExoPlayer; hence file chunks.
-- **Sherpa-ONNX**: local model files, PCM → WAV/OGG chunk files. Model size/latency **UNKNOWN** until benchmarked on a target device.
-- **OpenAI Audio API**: HTTPS, user key in EncryptedSharedPreferences, never logged.
-- `PlaylistController` maps each story's chunk files to consecutive `MediaItem`s in one ExoPlayer playlist. Gapless is a Media3 playlist property; the **< 10 ms** target is **UNCERTAIN** and gated by an instrumented measurement.
-- Pre-synthesis: WorkManager/coroutine in the service scope synthesizes item N+1 once item N starts; max lookahead 2; LRU cache cap (default 200 MB, user-adjustable).
-- Service: `MediaSessionService` + `foregroundServiceType="mediaPlayback"`; `setHandleAudioBecomingNoisy(true)` for headset disconnect; audio focus via `AudioAttributes(CONTENT_TYPE_SPEECH)` with `handleAudioFocus=true`; speed via `PlaybackParameters(speed)`; sleep timer as service-scoped job.
-
-## 6. Reader security
-
-Clean Reader WebView: `javaScriptEnabled=false`, no file access, content loaded via `loadDataWithBaseURL` with a CSP `default-src 'none'; img-src https:; style-src 'unsafe-inline'`. Full Web mode: separate WebView instance, JS on, navigation limited to https.
-
-## 7. Known risks (carry into Phase 2)
-
-| Risk | Tag | Mitigation |
+| Stage | Setting (starting value) | State kept |
 |---|---|---|
-| Google News `link` is NOT the publisher URL (verified 2026-11-28) | ESTABLISHED | DECIDED (option c): discovery only; resolve via publisher RSS title match (§9) |
-| Readability on arbitrary sites yields junk/paywall stubs | PLAUSIBLE | <200 char fallback to Full Web; per-domain fixtures |
-| Copyright/ToS of extract+TTS of publisher text | UNKNOWN | Personal-use only, no server caching; user decision |
-| Gapless < 10 ms across chunk files | UNCERTAIN | Instrumented gap measurement; adjust chunking |
-| Background execution limits during pre-synthesis | PLAUSIBLE | Run inside the foreground media service |
+| Resample | windowed-sinc to 48 kHz | filter tail |
+| Warmth | low shelf, 220 Hz, +1.5 dB | 1 biquad |
+| Presence | 255-tap linear-phase FIR, +6.5 dB, corners 0.7 / 1.1 / 3.7 / 4.6 kHz | 254 samples |
+| De-esser | band 5–8 kHz, 4:1, 1 ms attack, 60 ms release, 2 ms look-ahead, 8 dB maximum | 96 samples + envelope |
+| Limiter | -1 dBFS ceiling, 2 ms look-ahead | 96 samples + envelope |
 
-## 8. Diagnostics (default OFF)
+Computed response: +5.0 dB at 1 kHz, +6.5 dB from 1.5 to 3 kHz, +4.8 dB at 4 kHz, 0 dB from 5 kHz up. The boost ends before the de-esser band starts, so the two do not fight. Worst-case peak gain of the FIR is 10.2 dB.
 
-`DiagnosticLog` is a no-op unless the Settings toggle is on. When on: timestamped events to a bounded ring file. "Export Diagnostic Package" compiles device/app metadata + sanitized state + log into one `.txt`; redaction filter maps tokens, API keys, `SWID`, `ESPN_S2`, cookies, passwords → `[REDACTED]`.
+**Buffer limits.** Blocks of 4096 frames (85 ms); no whole-story buffer. The FIR delays audio by 2.6 ms and the two look-aheads by 4 ms; all of it is trimmed.
 
-## 9. Publisher resolution (decision 2026-11-28, option c)
+**Cache cost.** Mono 48 kHz float is 11.5 MB per minute. The old 200 MB cap would hold 17 minutes, so the cap becomes 512 MB (44 minutes), look-ahead becomes one story, and played stories are deleted first.
 
-`PublisherResolver` (`src/engine/news/PublisherResolver.kt`): GNews item -> `sourceUrl` homepage -> `<link rel=alternate>` feeds (<=3, https) -> parse with `FeedParser` -> `matchByTitle` -> publisher `link`. Per-session cache keyed by homepage (empty results are not cached). No Google token decoding.
-`ArticleExtractor` (`src/engine/news/ArticleExtractor.kt`): Jsoup paragraph extractor -> `Ok(title, byline, cleanHtml, text)` or `NeedsFullWeb(PAYWALL|TOO_SHORT|SCRIPT_REQUIRED)`. Clean HTML is rebuilt from escaped text only (no scripts/attributes). PlaylistController consumes `NeedsFullWeb`/null as "skip with Full Web action" (F5-AC9).
-Unvalidated: both modules are tested on synthetic HTML only (publisher hosts are not in this environment's network allowlist).
+**Speed control conflict.** In Media3, float output turns off the player's own audio processing, including its speed control. So float output needs speed handled by Android's `AudioTrack`: `setEnableFloatOutput(true)` with `setEnableAudioTrackPlaybackParams(true)`. Media3 warns that this path is less reliable and device-dependent. If a phone misbehaves at 1.0x to 2.5x, that phone falls back to 16-bit output with Media3's own speed control; the DSP stays float either way.
 
-## 10. Android build (Phase 2b) — deviations from the plan above
-- Gradle: root = JVM engine (`engine/news`, `engine/text`, `engine/queue`); `:app` compiles `engine/audio` + `components/*` via `srcDirs("../src/...")`. Kotlin 2.2.20, AGP 8.13.2, compileSdk 36, Compose BOM 2025.10.01, Media3 1.8.0, OkHttp 5.1.0 (newer stable versions exist; pinned to a known-compatible set).
-- Persistence: JSON file (`QueueStore`) instead of Room (no KSP); queue + speed only. Playback position is not restored.
-- The ExoPlayer is owned by the `PlaylistController` app singleton; `PlaybackService` wraps it in a `MediaSession` (`StoryPlayer` maps next/previous to stories).
-- Not implemented: Sherpa-ONNX and OpenAI providers (F4-AC3), audio cache size cap (F5-AC3; only orphan cleanup), conditional GET (ETag), bundled Inter/Merriweather/JetBrains Mono fonts, lead image in Clean Reader, instrumented tests.
-- Progress bar = (part + fraction)/parts of the current story, not true story time.
+**Quality limit.** Resampling to 48 kHz adds no detail. A voice generated at 22.05 kHz has nothing above 11 kHz before or after.
+
+**Gapless.** Every item has the same format, so Media3 can keep one `AudioTrack` open across stories. Silence at the start and end of synthesized speech is trimmed separately. This only holds when the next story is ready; if synthesis is late, there is a pause.
+
+## 6. Speech engines
+| Engine | Runs | Needs | Main risk |
+|---|---|---|---|
+| System TTS (default) | on phone | nothing | quality depends on the phone |
+| Sherpa-ONNX with a Piper voice | on phone | voice download, native library | speed UNKNOWN until benchmarked; GPL dependency |
+| VoiceStudio | on a computer | reachable server | see below |
+
+Order: the user's choice, then System TTS.
+
+**`localhost` on a phone is the phone itself.** VoiceStudio is documented as a desktop app and container, so `http://localhost:3900` reaches it only over USB with `adb reverse tcp:3900 tcp:3900`. For Wi-Fi use, the address is editable and must be `https`. Android blocks plain `http` by default from API 28; the app will allow it for `localhost` and `127.0.0.1` only.
+
+## 7. Playback service
+`MediaSessionService` with `foregroundServiceType="mediaPlayback"`, audio focus on, pause on headset disconnect. Next and previous act on stories, not chunks. Queue, story and position are saved to a JSON file; Room is not needed at this size.
+
+Story time is the sum of its chunk durations. `JumpHistory` stores `(storyId, positionInStoryMs)`, at most 50, in memory only.
+
+## 8. Reader security
+Clean view: JavaScript, file and content access off, CSP `default-src 'none'; style-src 'unsafe-inline'`, HTML rebuilt from escaped text. Full Web: separate WebView, JavaScript on, `https` navigation only.
+
+## 9. Evidence
+| Claim | Tag | Source |
+|---|---|---|
+| Google News links are not publisher URLs and do not redirect | ESTABLISHED | recorded 2026-11-28, `src/test/resources/feeds/gnews_search_technology.xml` |
+| Float output disables Media3 speed control | ESTABLISHED | `DefaultAudioSink.java`, Media3 1.8.0 and 1.11.1 source |
+| Platform speed control is less reliable | ESTABLISHED | same file |
+| Android TTS engines may output 8-bit, 16-bit or float PCM | ESTABLISHED | developer.android.com, `SynthesisCallback.start` |
+| Plain `http` blocked by default from API 28 | ESTABLISHED | developer.android.com, Network security configuration |
+| Pocket closed 2025-07-08, export disabled | ESTABLISHED | support.mozilla.org, "Pocket has shut down" |
+| Pocket export was CSV | ESTABLISHED | support.mozilla.org, "How to export your Pocket saves" |
+| VoiceStudio default address, WAV request | PLAUSIBLE | third-party skill page (tessl.io); check `/openapi.json` on a live server |
+| Sherpa-ONNX is Apache 2.0; piper1-gpl is GPL 3 | ESTABLISHED | their licence files |
+| Most Piper voices use espeak-ng (GPL) | PLAUSIBLE | Piper maintainer, rhasspy/piper discussion 271 |
+| FIR response, peak gain, cache cost | ESTABLISHED | computed for this document |
+| Under 10 ms between stories | PLAUSIBLE | follows from §5, unmeasured |
+
+## 10. Phase 2 order
+Each step ends with `./gradlew check --offline` passing.
+1. Move to `com.fitzy.echonews` and the target folders. No behaviour change.
+2. Fix audit findings, failing test first: F1-AC3, F1-AC7, F2-AC2, F3-AC6, F4-AC5.
+3. OPML (F8).
+4. Story timeline, then Undo Jump (F10), and position restore (F5-AC1).
+5. DSP on the computer (F9), then float output and speed on a phone.
+6. VoiceStudio, then Sherpa-ONNX (F4).
+7. Fonts, contrast test, diagnostics export.
+8. Phone measurements: story gap, time to first audio, DSP speed, resolver hit rate.

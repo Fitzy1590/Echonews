@@ -1,68 +1,109 @@
-# EchoNews — SPEC.md (Spec-Kit format)
+# EchoNews SPEC (Gold Standard Suite, v4)
 
-Status legend: DRAFT until user votes on `VOTING_CARD.html`. Scope below = Option A. Option B = F1 + F2 + UI only.
-Items marked **UNKNOWN** are unverified and must be resolved by a fixture/test before implementation.
+App ID: `com.fitzy.echonews`. Status: **DRAFT until the vote on `VOTING_CARD.html`**. Scope below is Option A.
 
-## F1 — Feed Aggregator (`src/engine/news/FeedAggregator.kt`)
-- **F1-AC1** Given a valid RSS 2.0 or Atom URL, When the user adds it to a category, Then items parse to `FeedItem{id,title,link,publishedAt,sourceName,summary,guid}` and persist.
-- **F1-AC2** Given a Google News query `q`, When added, Then the app requests `https://news.google.com/rss/search?q=<urlencoded q>` and parses items identically to F1-AC1.
-- **F1-AC3** Given a malformed or non-XML response, When parsing, Then no crash; the feed shows an error state and prior cached items remain.
-- **F1-AC4** Given duplicate `guid`/`link` across refreshes, When merging, Then exactly one row exists per item.
-- **F1-AC5** Given built-in categories (Top Stories, Tech, World, Finance, Science, Custom), When the app first launches, Then each is selectable; Custom accepts user feeds.
-- **F1-AC6 (ESTABLISHED 2026-11-28)** Google News item `link` values are `https://news.google.com/rss/articles/CBM…` URLs, not publisher URLs; a plain HTTP GET returns a ~590 KB Google News app page, not a redirect, and neither the feed nor that page contains the publisher URL (the feed gives only `<source url>` = publisher homepage). Decision (user, option c): Google News is for discovery only; see F7. Recorded fixture: `src/test/resources/feeds/gnews_search_technology.xml`.
+State of each criterion: **Built** = code exists today; **Change** = code exists but must change; **New** = nothing exists yet.
+"Built" means compiled and, where pure, unit-tested. Nothing has been run on a phone yet.
+Claims are tagged ESTABLISHED, PLAUSIBLE, UNCERTAIN or UNKNOWN. Evidence is in `ARCHITECTURE.md` §9.
 
-## F2 — Reader (`src/components/reader/ArticleReader.kt`)
-- **F2-AC1** Given an article URL, When opened, Then Clean Reader renders extracted title, byline, lead image, and body as ad-free HTML in Merriweather.
-- **F2-AC2** Given Clean Reader, When the user taps "Full Web", Then the original page loads in a WebView with one tap; tapping again returns to Clean Reader without re-fetching.
-- **F2-AC3** Given extraction yields < 200 characters of body, When rendering, Then the app falls back to Full Web mode and disables "Play Story" with an explanatory label.
-- **F2-AC5** Given a page behind a hard paywall (JSON-LD `isAccessibleForFree:false` with a teaser < 800 chars), a script-only page (`noscript` asks to enable JavaScript), or < 200 chars of body, When extracting, Then the result is `NeedsFullWeb(reason)` and no raw markup is ever passed to TTS.
-- **F2-AC4** Given Clean Reader HTML, When rendered, Then JavaScript is disabled in the reader WebView and remote scripts never execute.
+## F1 Feeds: RSS, Atom, Google News (`engine/news/FeedAggregator.kt`)
+- **F1-AC1 (Built)** Given a valid RSS 2.0 or Atom 1.0 URL, When the user adds it, Then its items parse to `FeedItem` and appear newest first.
+- **F1-AC2 (Built)** Given a topic such as `chip exports`, When the user adds it, Then the app requests `https://news.google.com/rss/search?q=<url-encoded topic>` and parses it like any other feed.
+- **F1-AC3 (Change)** Given a malformed response, When parsing, Then the app does not crash, the feed shows an error, and previously loaded items stay visible. Today a failed refresh replaces the list with an empty one.
+- **F1-AC4 (Built)** Given the same `guid` in two refreshes, When merging, Then one item remains.
+- **F1-AC5 (Built)** Given first launch, Then Top Stories, Tech, World, Finance, Science and Custom are selectable.
+- **F1-AC6 (New)** Given a feed fetched before, When refreshing, Then `ETag` / `If-Modified-Since` are sent and HTTP 304 keeps the cached items.
+- **F1-AC7 (Change)** Given a response with no `Content-Length`, When its body passes 5 MiB, Then the read stops with an error. Today the cap checks only the declared length, so an undeclared one passes.
 
-## F3 — Sanitizer (`src/engine/text/ArticleSanitizer.kt`)
-- **F3-AC1** Given extracted article text containing a cookie/consent prompt, When sanitized for TTS, Then the prompt text is absent from output.
-- **F3-AC2** Given sponsored-content disclosures, share prompts ("Share on X", "Follow us"), author footers, or photo captions (`figcaption`, "Photo: ...", "(Getty Images)"), When sanitized, Then each is removed.
-- **F3-AC3** Given "U.S." / "U.K." / "E.U.", When normalized, Then output is "United States" / "United Kingdom" / "European Union".
-- **F3-AC4** Given "$50M", "$1.2B", "$50", When normalized, Then "50 million dollars", "1.2 billion dollars", "50 dollars".
-- **F3-AC5** Given "5%", When normalized, Then "5 percent". Given "&", Then "and".
-- **F3-AC6** Given real article prose containing a legitimate sentence that resembles boilerplate, When sanitized, Then it is retained (false-positive guard; golden corpus enforces).
-- **F3-AC7** Sanitization is pure and deterministic: same input -> same output; no network, no I/O.
+## F2 Reader and paywall fallback (`components/reader/ArticleReader.kt`, `engine/news/ArticleExtractor.kt`)
+- **F2-AC1 (Change)** Given an article page, When opened, Then title, byline and body render as ad-free HTML in Merriweather. The font is not bundled today.
+- **F2-AC2 (Change)** Given an article with headings, lists, quotes or short paragraphs, When extracted, Then they are kept in order. Today only `<p>` blocks of 40 or more characters survive, so a line such as "He resigned on Monday." is silently lost from the page and the narration.
+- **F2-AC3 (Built)** Given the reader, When the user taps Full Web, Then the original page loads in a WebView, and one tap returns to the clean view.
+- **F2-AC4 (Built)** Given Clean Reader, Then JavaScript, file access and content access are off.
+- **F2-AC5 (Built)** Given a hard paywall (`isAccessibleForFree:false` and under 800 characters), a script-only page, or under 200 characters of body, When extracting, Then the result is `NeedsFullWeb(reason)`.
+- **F2-AC6 (Built)** Given `NeedsFullWeb` for a story the user opened, Then the WebView opens automatically with the reason shown.
+- **F2-AC7 (Built)** Given `NeedsFullWeb` for a story reached by auto-play, Then the queue skips it, plays the next story, and leaves an "Open in Full Web" action on it. A paywalled page has no text to narrate, and opening a WebView over a locked screen is not useful.
 
-## F4 — TTS (`src/engine/audio/TTSEngine.kt`)
-- **F4-AC1** Given a sanitized article, When "Play Story" is tapped, Then synthesis starts and audible playback begins; time-to-first-audio is measured and logged (target set in Phase 2 after baseline; **UNKNOWN** today).
-- **F4-AC2** Given provider = System TTS (default), When synthesizing, Then output is written to cached audio files in chunks and enqueued to Media3.
-- **F4-AC3** Given provider = Sherpa-ONNX (local) or OpenAI Audio API (cloud), When selected in Settings, Then the same `TTSProvider` interface is used; cloud requires a user-supplied API key stored in encrypted storage and never logged.
-- **F4-AC4** Given a provider failure, When synthesizing, Then the user sees a non-blocking error and the queue advances to the next item.
-- **F4-AC5** Given cloud provider, When the article is sent, Then the user has been informed once that article text leaves the device.
+## F3 Text sanitizer (`engine/text/ArticleSanitizer.kt`)
+- **F3-AC1 (Built)** Given cookie prompts, sponsor disclosures, share prompts, author footers or photo captions, When sanitized, Then none reach the speech text.
+- **F3-AC2 (Built)** Given `U.S.`, `U.K.`, `E.U.`, `U.N.`, When normalized, Then they become the full names. Bare `US` is left alone because it can be the pronoun.
+- **F3-AC3 (Built)** Given `$50M`, `$1.2B`, `$50`, `5%`, `&`, When normalized, Then `50 million dollars`, `1.2 billion dollars`, `50 dollars`, `5 percent`, `and`.
+- **F3-AC4 (New)** Given `£50M` or `€1.2bn`, When normalized, Then `50 million pounds` and `1.2 billion euros`.
+- **F3-AC5 (Built)** Given a real sentence that resembles boilerplate, When sanitized, Then it is kept.
+- **F3-AC6 (Change)** Given a container whose class merely contains `share`, `social`, `promo` or `related`, When it holds most of the article text, Then it is not removed. The current substring selectors have no such guard.
+- **F3-AC7 (Built)** Same input gives the same output, with no network or file access.
 
-## F5 — Playlist & Media3 (`src/engine/audio/PlaylistController.kt`)
-- **F5-AC1** Given any article, When "Add to Playlist" is tapped, Then it is appended to a persistent queue that survives process death.
-- **F5-AC2** Given story N finishes, When story N+1 is already synthesized, Then playback advances automatically with no user input; gap is measured (target < 10 ms; **UNCERTAIN** — validated by instrumented test, not assumed).
-- **F5-AC3** Given story N is playing, When elapsed >= 1 item remains, Then story N+1 is pre-synthesized into cache in the background (bounded: max 1–2 items ahead, cache size-capped).
-- **F5-AC4** Given the app is backgrounded or the screen is locked, When playing, Then playback continues and a media notification/lock-screen control exposes play/pause/next/previous/seek.
-- **F5-AC5** Given speed control, When set between 1.0x and 2.5x, Then playback speed changes without pitch shift and the value persists.
-- **F5-AC6** Given a sleep timer (preset durations + end-of-story), When it expires, Then playback stops and the queue position is saved.
-- **F5-AC7** Given Bluetooth/wired headset disconnect, When it happens during playback, Then playback pauses (does not blast on speaker).
-- **F5-AC9** Given the next queued story is `NeedsFullWeb` or unresolvable, When advancing, Then it is skipped with an "Open in Full Web" action, playback continues to the next story, and nothing is spoken from raw markup.
-- **F5-AC8** Given an incoming call or other audio focus loss, When focus is lost, Then playback pauses and resumes per focus rules.
+## F4 Speech engines (`engine/audio/TTSEngine.kt`)
+- **F4-AC1 (Built)** Given System TTS, the default, When Play Story is tapped, Then speech is synthesized to files and playback starts.
+- **F4-AC2 (New)** Given a downloaded Sherpa-ONNX voice, When selected, Then synthesis runs on the phone with no network.
+- **F4-AC3 (New)** Given a VoiceStudio address, When selected, Then the app sends `POST /v1/audio/speech` and accepts WAV. Default `http://localhost:3900`.
+- **F4-AC4 (New)** Given any VoiceStudio host other than `localhost` or `127.0.0.1`, Then `https` is required, and the user is told once that article text leaves the phone.
+- **F4-AC5 (Change)** Given the chosen engine fails, When synthesizing, Then the app tries the next available engine, then marks the story failed and moves on. Today there is one engine, and a failed System TTS start is remembered until the app restarts.
+- **F4-AC6 (New)** Time to first audio is measured per engine and recorded in `FEATURE_PROGRESS.md`. No target is set until there is a baseline (UNKNOWN).
 
-## F7 — Publisher resolution & fallback (user decision: option c, 2026-11-28)
-- **F7-AC1** Given a Google News item with `sourceUrl` (https), When it is opened or queued, Then the resolver discovers the publisher's RSS/Atom feeds from the homepage `<link rel="alternate">` (max 3, https only), matches the story by normalized title (token Jaccard >= 0.85, >= 3 tokens, " - Source" suffix stripped), and returns the publisher's own https link; Clean Reader and TTS then run on that URL.
-- **F7-AC2** Given no match, a fetch error, a malformed feed, or a non-https source, Then the resolver returns null without throwing and the item opens in Full Web on the Google link.
-- **F7-AC3** Given a resolved publisher URL whose extraction returns `NeedsFullWeb` (F2-AC5), Then only that item falls back to Full Web.
-- **F7-AC4** Given items from direct publisher RSS feeds, Then no resolution step runs.
-- **Known limits (UNKNOWN until measured on real publishers):** hit rate (publisher has no discoverable feed, or the feed no longer holds the story); whether Google's Full Web page forwards a WebView to the publisher (**UNCERTAIN**, untested).
+Removed from v3: the OpenAI cloud provider. The new brief lists local engines only.
 
-## F6 — HUD UI (`src/components/ui/`)
-- **F6-AC1** Given any interactive element, Then touch target >= 44dp; spacing on an 8dp grid.
-- **F6-AC2** Given theme tokens, Then: background `#0B0E14`, play `#10B981`, active queue `#00F2FE`, progress `#F59E0B`; UI font Inter, reader font Merriweather, metrics JetBrains Mono.
-- **F6-AC3** Given screen transitions, Then no animation delay (0 ms snap).
-- **F6-AC4** Given text/background pairs, Then contrast >= 4.5:1 (verified in test).
+## F5 Queue and background playback (`engine/audio/PlaylistController.kt`)
+- **F5-AC1 (Change)** Given a queue, When the app is killed and reopened, Then the queue, the current story and the position return. Position is not restored today.
+- **F5-AC2 (Built, unmeasured)** Given story N ends and N+1 is ready, Then playback continues with no input. Target: under 10 ms of silence added by the player, measured on a phone from captured output. PLAUSIBLE until measured.
+- **F5-AC3 (Change)** Given story N is playing, Then story N+1 is synthesized and processed in the background. Look-ahead drops from 2 to 1 and the cache is capped at 512 MB, because float audio is large (`ARCHITECTURE.md` §5).
+- **F5-AC4 (Built)** Given the screen is locked, Then playback continues, with play, pause, next, previous and seek on the lock screen.
+- **F5-AC5 (Change)** Given a speed from 1.0x to 2.5x, Then speed changes, pitch does not, and the value persists. Float output changes how this must be done (`ARCHITECTURE.md` §5).
+- **F5-AC6 (Built)** Given a sleep timer (15, 30, 60 minutes or end of story), When it expires, Then playback pauses.
+- **F5-AC7 (Built)** Given a Bluetooth or wired headset disconnects, Then playback pauses.
+- **F5-AC8 (Built)** Given a call or other audio focus loss, Then playback pauses or resumes under Android focus rules.
+
+## F6 HUD (`ui/`)
+- **F6-AC1 (Built)** Every control is at least 44dp, on an 8dp grid.
+- **F6-AC2 (Change)** Background `#0B0E14`, play `#10B981`, active queue item `#00F2FE`, progress `#F59E0B`. Inter for UI, Merriweather for the reader, JetBrains Mono for numbers. Fonts are not bundled today.
+- **F6-AC3 (Built)** Screen changes are instant, with no transition.
+- **F6-AC4 (New)** Text contrast is at least 4.5:1, checked by a unit test. White on Emerald is 2.5:1 and fails, so text on Emerald uses `#04130D` (7.5:1).
+
+## F7 Canonical URL resolver (`engine/news/PublisherResolver.kt`)
+- **F7-AC1 (Built)** Given a Google News item, When opened or queued, Then the resolver finds the publisher's own feed from its homepage, matches the story by title (Jaccard 0.85 or more), and returns the publisher's `https` link.
+- **F7-AC2 (Built)** Given no match, an error or a non-`https` source, Then it returns null and the story opens in Full Web on the Google link.
+- **F7-AC3 (New)** Given a resolved page with `<link rel="canonical">` on the same site, Then that URL is stored, with `utm_*`, `gclid` and `fbclid` removed.
+- **F7-AC4 (New)** The hit rate is measured over at least 50 real stories before release. UNKNOWN today.
+
+Google News links do not redirect to the publisher (ESTABLISHED, recorded 2026-11-28), so "follow the redirect" cannot work. Option (c), chosen on 2026-11-28, stays: match through the publisher's feed, with no decoding of Google's private tokens.
+
+## F8 OPML import and export (`engine/news/Opml.kt`, New)
+- **F8-AC1** Given an OPML file from Feedly or Inoreader, When imported, Then each outline with an `xmlUrl` becomes a feed, and folders become categories.
+- **F8-AC2** Given feeds already present, When importing, Then duplicates are skipped and the result reads "12 added, 3 already here, 1 invalid".
+- **F8-AC3** Given a malformed file, a `DOCTYPE` or a file over 5 MiB, When importing, Then nothing changes and the reason is shown.
+- **F8-AC4** Given subscriptions, When Export is tapped, Then an OPML 2.0 file is written through the Android file picker.
+- **F8-AC5** Export then import returns the same feeds and folders.
+- **F8-AC6** Given an `http://` feed, When importing, Then its `https://` form is tried, and it is listed as invalid if that fails.
+
+Pocket is not a source. It shut down on 2025-07-08, its export was CSV rather than OPML, and export is now disabled (ESTABLISHED).
+
+## F9 32-bit float audio DSP (`engine/audio/dsp/`, New)
+Order: resample to 48 kHz, warmth shelf, presence FIR, de-esser, limiter. It runs once per chunk, before playback.
+- **F9-AC1** Given any engine's output, When processed, Then the result is mono 48 kHz `ENCODING_PCM_FLOAT`, and every stage works in float.
+- **F9-AC2** Given a sine sweep, When the presence filter runs, Then gain is +6.5 dB ±0.5 dB from 1.3 to 3.4 kHz, at least +4 dB at 1 kHz and 4 kHz, and within ±0.2 dB of zero above 5 kHz.
+- **F9-AC3** Given the same sweep, When the low shelf runs, Then 120 to 250 Hz is never cut, and gain stays between 0 and +1.5 dB.
+- **F9-AC4** Given a burst at 5 to 8 kHz above threshold, When the de-esser runs, Then that band falls by up to 8 dB while content below 4 kHz changes by less than 0.5 dB.
+- **F9-AC5** Given full-scale input, When the chain ends, Then no sample exceeds -1 dBFS. The presence filter can raise peaks by about 10 dB, so a limiter is required.
+- **F9-AC6** Given two adjacent chunks, Then filter state carries over and no click is added at the join.
+- **F9-AC7** Given DSP is switched off, Then the unprocessed voice plays, for A/B comparison.
+- **F9-AC8** Processing is faster than real time by at least 10x on the test phone. If Kotlin misses this, and only then, the filters move to C++ through JNI.
+
+"Zero sibilance" is not a criterion: removing every "s" sound makes speech lisp. F9-AC4 is the measurable version. The gain figures are starting values, to be confirmed by listening.
+
+## F10 Timeline and Undo Jump (`engine/audio/JumpHistory.kt`, New)
+- **F10-AC1** Given a playing story, When the user drags the progress bar, Then playback moves to that point in the whole story, not the current chunk. The bar cannot be dragged today, so this comes first.
+- **F10-AC2** Given a drag, a skip or a tap on a queue item, When it happens, Then the earlier story and position go on a history stack holding at most 50 entries, dropping the oldest.
+- **F10-AC3** Given a jump, Then an "Undo jump" pill showing the return time appears for 8 seconds. One tap returns there.
+- **F10-AC4** Given several jumps, When Undo is tapped repeatedly, Then each tap goes one step further back. An undo does not add an entry.
+- **F10-AC5** Given the earlier story was removed, When Undo is tapped, Then that entry is skipped.
+- **F10-AC6** Automatic moves to the next story are not jumps.
 
 ## Non-functional
-- **NF1** Offline-first: cached feeds and cached audio playable without network.
-- **NF2** Diagnostic logging OFF by default; one-tap "Export Diagnostic Package" (.txt) with secrets redacted as `[REDACTED]`.
-- **NF3** Privacy: no analytics, no third-party SDKs without a spec entry.
-- **NF4 (legal, UNKNOWN)** Fetching/extracting/synthesizing publisher content for personal use has copyright/ToS implications; no redistribution or server-side caching of article text. Requires user decision before any public release.
+- **NF1** Cached audio plays without a network.
+- **NF2 (New)** Diagnostic logging is off by default. One tap exports a `.txt` with secrets shown as `[REDACTED]`.
+- **NF3** No analytics and no third-party SDK without an entry here.
+- **NF4 (UNKNOWN)** Extracting and narrating publisher text may conflict with copyright or site terms. Personal use only until the owner decides on release.
+- **NF5** Piper voices commonly depend on espeak-ng, which is GPL. Fine for personal use; needs a licence decision before any closed-source release.
 
-## Out of scope (v1)
-iOS, accounts/sync, podcasts, offline publisher-login paywalls.
+## Out of scope
+iOS, accounts, sync, podcasts, publisher logins, cloud TTS.

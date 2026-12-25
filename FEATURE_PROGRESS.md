@@ -1,40 +1,55 @@
-# FEATURE_PROGRESS.md
+# FEATURE_PROGRESS
 
-Rule: a feature moves to DONE only after `./gradlew check --offline` passes.
+A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
-## Phase 1 — Spec Audit & Architecture
+## Phase 1, v4 brief (this round)
 | Item | Status |
 |---|---|
-| Repo audit (greenfield: README only) | DONE |
-| CLAUDE.md (lean) | DONE |
-| SPEC.md | DONE (draft, pending vote) |
-| ARCHITECTURE.md | DONE (draft, pending vote) |
-| .claude/rules/{news-engine,media-queue,text-sanitizer,ui-hud}.md | DONE |
-| .claude/settings.json (deny list, subagent model) | DONE |
-| .claude/settings.json Stop hook | DONE in Phase 2 (pipefail-safe; blocks with exit 2 on failed check) |
-| VOTING_CARD.html + .claude/VOTING_CARD.md | DONE |
-| **User vote** | **Option A (full suite) — received** |
+| Audit of the existing app | DONE, findings below |
+| `SPEC.md`, `ARCHITECTURE.md` | DONE, draft until the vote |
+| Rules: news-engine, text-sanitizer, media-queue, audio-dsp (new), ui-hud (paths) | DONE |
+| `CLAUDE.md` under 500 tokens | DONE (1,325 characters) |
+| `.claude/settings.json` | DONE: Stop hook works from any folder, `**/*.env*` denied |
+| `VOTING_CARD.html`, `.claude/VOTING_CARD.md` | DONE, checked at 360, 390 and 1200 px |
+| **User vote on v4** | **WAITING** |
 
-Stop-hook note: the supplied command `./gradlew check --offline 2>&1 | head -50 || exit 2` never exits 2, because a pipeline's status is `head`'s, so test failures would not block. Phase 2 will use `bash -c 'set -o pipefail; ./gradlew check --offline 2>&1 | head -50'` with exit code 2 on failure, once `gradlew` exists.
+No application code changed. Baseline on 2026-12-25: 34 engine tests pass in a JVM-only copy. The full `./gradlew check --offline` could not run in the cloud session, because the Android build plugin is hosted on `dl.google.com`, which its network policy blocks.
 
-## Phase 2a — JVM engine (proof-first; 25 tests green via `./gradlew check --offline`)
-| Feature | Spec | Status |
+**Stop hook differs from the brief on purpose.** `./gradlew check --offline 2>&1 | head -50 || exit 2` returned 0 on a failing build when tested, because the pipeline reports `head`'s result. The version in settings returns 2 and sends the output to stderr, which is what Claude Code reads.
+
+## Audit findings (fix in Phase 2 step 2, failing test first)
+| Finding | Where | Spec |
 |---|---|---|
-| F1 Feed parser (RSS2/Atom, dedupe, GNews URL) | F1-AC1..4 | DONE (synthetic + 1 real GNews fixture) |
-| F1 Aggregator network layer, Room, categories | F1-AC5 | NOT STARTED (needs Android) |
-| F1-AC6 Google News link format | ESTABLISHED | DONE: links are not publisher URLs; option (c) chosen |
-| F7 Publisher resolver (RSS title match) | F7-AC1..4 | DONE (synthetic fixtures; real hit rate UNKNOWN) |
-| F2 Extractor + paywall/script fallback (pure part) | F2-AC1,3,5 | DONE (synthetic HTML; thresholds unvalidated) |
-| F3 Sanitizer (DOM + line + speech) | F3-AC1..7 | DONE (rule corpus is small; grow with real articles) |
+| Paragraphs under 40 characters, headings and lists are dropped from page and narration | `ArticleExtractor.kt` | F2-AC2 |
+| Size cap ignores responses with no declared length | `Http.kt` | F1-AC7 |
+| A failed refresh replaces the story list with an empty one | `AppRoot.kt` | F1-AC3 |
+| A failed System TTS start is remembered until restart | `TTSProvider.kt` | F4-AC5 |
+| Substring selectors (`share`, `related`) can remove article containers | `ArticleSanitizer.kt` | F3-AC6 |
+| Progress bar cannot be dragged and shows chunks, not time | `PlayerBar.kt` | F10-AC1 |
+| No cache size cap; playback position not restored | `PlaylistController.kt`, `QueueStore.kt` | F5-AC1, AC3 |
+| A lint report is committed by accident | `app/stdout` | remove in step 1 |
 
-## Phase 2b — Android app (compiles; lint clean; NOT run on a device/emulator)
-`./gradlew check --offline` passes (JVM tests + Android lint + `:app:assembleDebug` builds).
-| Feature | Spec | Status |
-|---|---|---|
-| F1 Aggregator, categories, custom feeds | F1-AC1..5 | DONE (compiled; conditional GET not done) |
-| F2 Reader: Clean (JS off) / Full Web toggle, fallback | F2-AC1..5 | DONE, unverified on device (no lead image) |
-| F4 TTS: System TTS provider -> WAV chunks | F4-AC1,2,4 | DONE, unverified on device |
-| F4 Sherpa-ONNX / OpenAI providers, cloud notice | F4-AC3,5 | NOT STARTED |
-| F5 Queue, auto-advance, pre-synthesis (lookahead 2) | F5-AC1,2,3,9 | DONE (logic unit-tested; gapless < 10 ms UNMEASURED; cache cap not done) |
-| F5 Notification/lock screen, speed 1.0–2.5x, sleep timer, headset | F5-AC4..8 | DONE, unverified on device |
-| F6 HUD UI (tokens, 44dp targets, bento) | F6-AC1,2(partial),3 | DONE; fonts not bundled; contrast test not written |
+These come from reading the code; each still needs its failing test.
+
+## Built so far (v3, Option A voted earlier)
+| Feature | Status |
+|---|---|
+| F1 feeds, categories, custom feeds | DONE; conditional GET missing |
+| F7 publisher resolver | DONE on synthetic data; hit rate UNKNOWN |
+| F2 reader, Full Web, paywall fallback | DONE, unverified |
+| F3 sanitizer | DONE; small rule corpus |
+| F4 System TTS | DONE, unverified |
+| F5 queue, auto-play, pre-synthesis, lock screen, speed, sleep, headset | DONE, unverified; story gap unmeasured |
+| F6 HUD | DONE, unverified; fonts not bundled |
+
+## Phase 2 (starts after the vote; order in `ARCHITECTURE.md` §10)
+| Step | Status |
+|---|---|
+| 1 Move to `com.fitzy.echonews` | NOT STARTED |
+| 2 Audit fixes | NOT STARTED |
+| 3 OPML (F8) | NOT STARTED |
+| 4 Timeline, Undo Jump, position restore (F10, F5-AC1) | NOT STARTED |
+| 5 DSP and float output (F9) | NOT STARTED |
+| 6 VoiceStudio, Sherpa-ONNX (F4) | NOT STARTED |
+| 7 Fonts, contrast test, diagnostics export | NOT STARTED |
+| 8 Phone measurements | NOT STARTED |

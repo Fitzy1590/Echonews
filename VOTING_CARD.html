@@ -1,137 +1,240 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>EchoNews Voting Card</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;600&family=Merriweather:wght@400;700&display=swap">
+<title>EchoNews voting card</title>
+<meta name="claude:search" content="Interactive mockup and vote page for EchoNews, an Android news reader that plays articles as a continuous audio playlist. A person switches between Option A, the full audio suite, and Option B, a reader only, tries the player, queue, undo jump and reader, then compares what each option includes. Dark phone-style design with emerald, cyan and amber controls.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Merriweather:wght@400;700&display=swap">
 <style>
-/* Layout: header, then two option panels side by side (stack on phone); each panel holds a bento mockup. */
-:root{
-  --bg:#0B0E14; --panel:#121723; --tile:#171d2b; --line:#232b3d;
-  --fg:#E6EAF2; --muted:#8A94A8;
-  --play:#10B981; --cyan:#00F2FE; --amber:#F59E0B;
-  --ui:"Inter",system-ui,sans-serif; --read:"Merriweather",Georgia,serif; --mono:"JetBrains Mono",ui-monospace,monospace;
-  color-scheme:dark;
-}
-body{background:var(--bg);color:var(--fg);font:15px/1.5 var(--ui);padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
-.wrap{max-width:1080px;margin:0 auto;display:flex;flex-direction:column;gap:24px}
-h1{font-size:1.6rem;line-height:1.2;margin:0;text-wrap:balance}
-.sub{color:var(--muted);margin:4px 0 0;font-family:var(--mono);font-size:.8rem}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px}
-.opt{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
-.opt.rec{border-color:var(--play)}
-.head{display:flex;gap:12px;align-items:flex-start}
-.box{flex:none;width:24px;height:24px;border:2px solid var(--muted);border-radius:4px;margin-top:2px}
-.tag{font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--play)}
-.tag.alt{color:var(--muted)}
-h2{font-size:1.05rem;margin:2px 0 0;line-height:1.35}
-.just{color:var(--muted);margin:0;font-size:.9rem}
-.bento{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
-.t{background:var(--tile);border:1px solid var(--line);border-radius:4px;padding:12px;min-width:0}
-.t h3{margin:0 0 8px;font:600 .68rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.reader{grid-column:span 6}
-.reader p{font:400 .85rem/1.6 var(--read);margin:0;color:#cfd5e2}
-.reader .hl{font:700 1rem/1.35 var(--read);margin:0 0 6px;color:var(--fg)}
-.toggle{display:inline-flex;margin-top:10px;border:1px solid var(--line);border-radius:4px;overflow:hidden;font:600 .72rem var(--ui)}
-.toggle span{padding:0 12px;min-height:44px;display:inline-flex;align-items:center}
-.toggle .on{background:var(--line);color:var(--fg)}.toggle .off{color:var(--muted)}
-.player{grid-column:span 6;display:flex;flex-direction:column;gap:10px}
-.row{display:flex;align-items:center;gap:12px}
-.playbtn{flex:none;width:44px;height:44px;border-radius:50%;background:var(--play);display:grid;place-items:center}
-.playbtn i{display:block;border-style:solid;border-width:8px 0 8px 13px;border-color:transparent transparent transparent #04130d;margin-left:3px}
-.bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;flex:1}
-.bar b{display:block;height:100%;width:38%;background:var(--amber)}
-.m{font:400 .75rem var(--mono);color:var(--muted)}
-.q{grid-column:span 6;display:flex;flex-direction:column;gap:6px}
-.qi{display:flex;justify-content:space-between;gap:8px;padding:8px 10px;border-radius:4px;font-size:.82rem;border-left:3px solid transparent;min-height:44px;align-items:center}
-.qi.act{border-left-color:var(--cyan);background:rgba(0,242,254,.07);color:var(--cyan)}
-.qi span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.feed{grid-column:span 6}
-.chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:1px solid var(--line);border-radius:4px;padding:0 12px;min-height:44px;display:inline-flex;align-items:center;font-size:.8rem;color:var(--muted)}
-.chip.on{color:var(--fg);border-color:var(--muted)}
-@media(min-width:560px){.reader{grid-column:span 4}.feed{grid-column:span 2}.player{grid-column:span 6}.q{grid-column:span 6}}
-.off-note{color:var(--muted);font-size:.8rem;font-family:var(--mono)}
-.cmp{width:100%;border-collapse:collapse;font-size:.85rem}
-.cmp th,.cmp td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
-.cmp th{font:600 .7rem var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
-.scroll{overflow-x:auto}
-.foot{font-family:var(--mono);font-size:.78rem;color:var(--muted)}
-.foot b{color:var(--amber);font-weight:600}
+:root{color-scheme:dark;--bg:#0B0E14;--deep:#070A0F;--panel:#121826;--line:#28324a;--ink:#E6EAF2;--soft:#A3AEC4;--go:#10B981;--on:#04130D;--cyan:#00F2FE;--amber:#F59E0B;--read:Merriweather,Georgia,serif;--num:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1{font-size:clamp(30px,5vw,46px);line-height:1.06;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
+button{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 14px;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,input:focus-visible+.wave,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
+.num{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px}
+.soft{color:var(--soft)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.in{max-width:1120px;margin:auto}
+.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,72px);align-items:start}
+.lead{display:grid;gap:18px;padding-top:clamp(0px,3vw,40px)}
+.lead p{max-width:34em}
+.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pick button{text-align:left;padding:14px;border:1px solid var(--line);display:grid;gap:4px;align-content:start}
+.pick small{font-weight:400;font-size:14px;color:var(--soft);line-height:1.4}
+.pick [aria-pressed=true]{border-color:var(--go);background:#0d2420}
+/* phone */
+.phone{background:var(--deep);border:1px solid #2b3550;border-radius:38px;padding:10px;box-shadow:0 24px 60px #0008}
+.scr{background:var(--bg);border-radius:29px;overflow:hidden;height:704px;display:flex;flex-direction:column;position:relative}
+.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 8px}
+.bar b{font-size:18px}
+.view{flex:1;overflow:auto;padding:4px 12px 12px;display:none}
+.view.on{display:block}
+.bento{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.now{grid-column:1/-1;background:linear-gradient(170deg,#0f2b27,#0d1a20);border-radius:20px;padding:16px}
+.now h3{font:700 19px/1.35 var(--read);margin:4px 0 2px}
+.scrub{position:relative;height:56px;margin-top:10px}
+.scrub input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
+.wave{height:100%;display:flex;align-items:center;gap:2px;border-radius:6px}
+.wave i{flex:1;background:#38506a;border-radius:2px}
+.wave i.p{background:var(--amber)}
+.times{display:flex;justify-content:space-between}
+.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
+.ctl svg{display:block;fill:currentColor}
+.ctl button{width:52px;padding:0;display:grid;place-items:center}
+#play{width:64px;height:64px;border-radius:50%;background:var(--go);color:var(--on)}
+.tag{font:500 14px var(--num)!important;color:var(--amber)!important}
+.list{grid-column:1/-1;background:#0e1420;border-radius:20px;padding:12px 6px 6px}
+.list h3,.voice h3{font-size:14px;font-weight:600;color:var(--soft);padding:0 10px 6px}
+.list button{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:500;min-height:52px}
+.list button span:last-child{color:var(--soft);font-size:13px}
+.list [aria-current=true]{color:var(--cyan);background:#062a33}
+.list [aria-current=true] span:last-child{color:var(--cyan)}
+.voice{background:#1d1608;border-radius:20px;padding:14px 6px 6px}
+.voice h3{color:#e2bd7d}
+.voice button{width:100%;text-align:left;padding:0 10px}
+.voice em{font-style:normal;font-weight:400;color:#e2bd7d}
+.voice.c{background:#0b1c2b}.voice.c h3,.voice.c em{color:#9cc4e4}
+#undo{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:var(--cyan);color:#03222a;border-radius:30px;padding:0 20px;min-height:48px;white-space:nowrap;box-shadow:0 8px 24px #000a}
+#undo[hidden]{display:none}
+.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--deep);padding:6px 8px 10px}
+.tabs button{color:var(--soft)}
+.tabs [aria-pressed=true]{color:var(--ink);background:#182136}
+.seg{display:flex;gap:4px;background:var(--deep);border-radius:12px;padding:4px;margin-bottom:14px}
+.seg button{flex:1}.seg [aria-pressed=true]{background:#1f2a42}
+.art{font:400 17px/1.75 var(--read);color:#d8deea;padding:0 6px}
+.art h3{font:700 22px/1.35 var(--read);color:var(--ink)}.art p{margin-top:12px}
+.web{background:#f4f1ea;color:#1b1b1b;border-radius:10px;padding:16px;font:15px/1.5 Georgia,serif}
+.web div{background:#dcd5c5;padding:14px;margin:10px 0;font:14px Inter,sans-serif}
+.feeds{display:grid;gap:8px}
+.feeds .row{display:flex;justify-content:space-between;gap:10px;padding:14px;background:#0e1420;border-radius:14px}
+.feeds .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.feeds .two button{border:1px solid var(--line)}
+#msg{min-height:24px;color:var(--amber);padding:0 6px}
+body.b .a-only{display:none}
+/* lower */
+.sound{background:#1a1306}
+.sound .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.sound p{margin-top:12px;color:#e6d6b8}
+.plot{position:relative;height:270px;margin:0 0 26px 34px}
+.plot svg{width:100%;height:100%;overflow:visible}
+.plot span{position:absolute;font:500 13px var(--num);color:#d9b98a}
+.plot .y{right:100%;margin-right:8px;transform:translateY(-50%);white-space:nowrap}.plot .x{top:100%;margin-top:6px;transform:translateX(-50%)}
+.cmp{display:grid;gap:2px;margin-top:20px}
+.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
+.cmp div:first-child{border:0;font-weight:700}
+.cmp span{text-align:center;color:var(--soft)}.cmp .y{color:var(--go);font-weight:700}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;margin-top:22px}
+.facts h3{font-size:17px;line-height:1.35;margin-bottom:6px}
+.end{background:#0d2420}
+@media(max-width:820px){.top .in,.sound .in{grid-template-columns:minmax(0,1fr)}.phone{width:100%;max-width:400px;margin:auto}}
+@media(max-width:420px){.phone{padding:6px;border-radius:32px}.scr{border-radius:26px}.cmp div{grid-template-columns:minmax(0,1fr) 54px 54px}}
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <header>
-    <h1>EchoNews Complete Suite (v3) Architecture</h1>
-    <p class="sub">Phase 1 vote &middot; reply A or B in chat &middot; mockups are illustrative, sample headlines</p>
-  </header>
-
-  <div class="grid">
-    <section class="opt rec" aria-labelledby="a">
-      <div class="head"><div class="box" aria-hidden="true"></div><div>
-        <div class="tag">Option A &middot; Recommended</div>
-        <h2 id="a">Full Audio News Suite</h2>
-      </div></div>
-      <p class="just">Google News / RSS aggregator, Readability reader, text sanitizer, neural TTS, Media3 auto-playing playlist, background pre-synthesis, 100x verification hooks, Obsidian dark HUD. A complete, production-grade news app with continuous background audio.</p>
-      <div class="bento" role="img" aria-label="Option A mockup: reader tile, feed categories, player with amber progress, queue with cyan active item">
-        <div class="t reader"><h3>Clean Reader</h3>
-          <p class="hl">Central bank holds rates as inflation cools</p>
-          <p>Policymakers signalled patience on Thursday, citing 3% price growth and a steady labour market&hellip;</p>
-          <div class="toggle"><span class="on">Clean</span><span class="off">Full Web</span></div>
-        </div>
-        <div class="t feed"><h3>Feeds</h3>
-          <div class="chips"><span class="chip on">Top Stories</span><span class="chip">Tech</span><span class="chip">World</span><span class="chip">Finance</span></div>
-        </div>
-        <div class="t player"><h3>Now Playing</h3>
-          <div class="row"><div class="playbtn"><i></i></div><div class="bar"><b></b></div><span class="m">02:14 / 05:51</span></div>
-          <div class="row"><span class="m">1.5x</span><span class="m">sleep 30m</span><span class="m">next ready</span></div>
-        </div>
-        <div class="t q"><h3>Queue &middot; 3</h3>
-          <div class="qi act"><span>Central bank holds rates as inflation cools</span><span class="m">playing</span></div>
-          <div class="qi"><span>Chipmaker unveils on-device speech model</span><span class="m">synth</span></div>
-          <div class="qi"><span>Coastal grid upgrade clears final review</span><span class="m">queued</span></div>
-        </div>
-      </div>
-    </section>
-
-    <section class="opt" aria-labelledby="b">
-      <div class="head"><div class="box" aria-hidden="true"></div><div>
-        <div class="tag alt">Option B</div>
-        <h2 id="b">Basic RSS Reader Only</h2>
-      </div></div>
-      <p class="just">No audio playlist and no background pre-synthesis. Feeds, categories, and the Clean/Full Web reader only.</p>
-      <div class="bento" role="img" aria-label="Option B mockup: reader and feed categories only">
-        <div class="t reader"><h3>Clean Reader</h3>
-          <p class="hl">Central bank holds rates as inflation cools</p>
-          <p>Policymakers signalled patience on Thursday, citing 3% price growth and a steady labour market&hellip;</p>
-          <div class="toggle"><span class="on">Clean</span><span class="off">Full Web</span></div>
-        </div>
-        <div class="t feed"><h3>Feeds</h3>
-          <div class="chips"><span class="chip on">Top Stories</span><span class="chip">Tech</span><span class="chip">World</span><span class="chip">Finance</span></div>
-        </div>
-        <div class="t player"><h3>Audio</h3><span class="off-note">not included</span></div>
-      </div>
-    </section>
+<section class="band top"><div class="in">
+  <div class="lead">
+    <h1>Pick what EchoNews becomes</h1>
+    <p class="soft">Switch options and the phone changes with you. Drag the waveform, tap a story in the queue, then undo the jump.</p>
+    <div class="pick" id="pick">
+      <button id="optA" aria-pressed="true">Option A, recommended<small>Full audio suite: feeds, reader, playlist, voice processing</small></button>
+      <button id="optB" aria-pressed="false">Option B<small>Reader only: no playlist, no audio processing</small></button>
+    </div>
+    <p class="soft" id="why"></p>
+    <p class="soft" style="font-size:14px">Sample stories. The mockup is silent.</p>
   </div>
+  <div class="phone"><div class="scr">
+    <div class="bar"><b>EchoNews</b><span class="num soft" id="clock">3 stories</span></div>
+    <div class="view on a-only" id="v-listen"><div class="bento">
+      <div class="now">
+        <span class="soft" id="src"></span><h3 id="ttl"></h3>
+        <div class="scrub"><input type="range" id="pos" min="0" max="100" value="0" aria-label="Position in story"><div class="wave" id="wave" aria-hidden="true"></div></div>
+        <div class="times num"><span id="t0"></span><span class="soft" id="t1"></span></div>
+        <div class="ctl">
+          <button class="tag" id="spd" aria-label="Playback speed">1.0x</button>
+          <button id="prev" aria-label="Previous story"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 3h3v16H3zM20 3v16L7 11z"/></svg></button>
+          <button id="play" aria-label="Play"><svg width="24" height="24" viewBox="0 0 24 24"><path id="pp"/></svg></button>
+          <button id="next" aria-label="Next story"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M16 3h3v16h-3zM2 3v16l13-8z"/></svg></button>
+          <button class="tag" id="slp" aria-label="Sleep timer">Sleep</button>
+        </div>
+      </div>
+      <div class="list"><h3>Up next plays by itself</h3><div id="q"></div></div>
+      <div class="voice"><h3>Voice clarity</h3><button id="dsp" aria-pressed="true">On <em>+6.5 dB</em></button></div>
+      <div class="voice c"><h3>Voice</h3><button id="eng">System</button></div>
+    </div></div>
+    <div class="view" id="v-read">
+      <div class="seg"><button id="clean" aria-pressed="true">Clean</button><button id="full" aria-pressed="false">Full Web</button></div>
+      <div id="art"></div>
+    </div>
+    <div class="view" id="v-feeds"><div class="feeds">
+      <div class="row"><b>Top Stories</b><span class="soft">Google News</span></div>
+      <div class="row"><b>Tech</b><span class="soft">Google News</span></div>
+      <div class="row"><b>chip exports</b><span class="soft">Your search</span></div>
+      <div class="two a-only"><button id="imp">Import OPML</button><button id="exp">Export OPML</button></div>
+      <p id="msg" role="status"></p>
+    </div></div>
+    <button id="undo" class="a-only" hidden></button>
+    <div class="tabs" id="tabs"><button data-v="listen" class="a-only" aria-pressed="true">Listen</button><button data-v="read" aria-pressed="false">Read</button><button data-v="feeds" aria-pressed="false">Feeds</button></div>
+  </div></div>
+</div></section>
 
-  <div class="scroll"><table class="cmp">
-    <thead><tr><th>Capability</th><th>A</th><th>B</th></tr></thead>
-    <tbody>
-      <tr><td>RSS / Atom / Google News ingest</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Clean Reader + Full Web toggle</td><td>Yes</td><td>Yes</td></tr>
-      <tr><td>Cookie / sponsor / caption sanitizer</td><td>Yes</td><td>No</td></tr>
-      <tr><td>1-tap Play Story (System / Sherpa-ONNX / OpenAI)</td><td>Yes</td><td>No</td></tr>
-      <tr><td>Persistent playlist, auto-advance, pre-synthesis</td><td>Yes</td><td>No</td></tr>
-      <tr><td>Lock-screen controls, 1.0x&ndash;2.5x, sleep timer, headset disconnect</td><td>Yes</td><td>No</td></tr>
-      <tr><td>Open risks</td><td>Gapless &lt; 10 ms unproven; Google News link format unverified; publisher ToS</td><td>Google News link format unverified</td></tr>
-    </tbody>
-  </table></div>
+<section class="band sound"><div class="in">
+  <div><h2>What Option A does to the voice</h2>
+    <p>The curve is the computed response of the planned filters: a little warmth at the bottom, a 6.5 dB lift where words are understood, and nothing added where harsh "s" sounds live. A de-esser then turns those down only when they spike.</p>
+    <p>It runs before playback, in 32-bit float, and a limiter stops the lift from clipping.</p></div>
+  <div class="plot" id="plot" role="img" aria-label="Frequency response: plus 1.5 decibels near 100 hertz, plus 6.5 decibels from 1.3 to 3.4 kilohertz, zero from 5 kilohertz"></div>
+</div></section>
 
-  <p class="foot"><b>PAUSED</b> &middot; Phase 2 does not start until you vote.</p>
-</div>
+<section class="band"><div class="in">
+  <h2>What you get</h2>
+  <div class="cmp" id="cmp"></div>
+</div></section>
+
+<section class="band" style="background:#0e1420"><div class="in">
+  <h2>Where the plan differs from the brief</h2>
+  <div class="facts">
+    <div><h3>Paywalled stories are skipped in the queue</h3><p class="soft">Opened by hand, they switch to the web page. In auto-play there is no text to read out, so the next story plays and the skipped one stays marked.</p></div>
+    <div><h3>Google News links do not redirect</h3><p class="soft">The app finds the same story in the publisher's own feed instead. How often that works is not yet measured.</p></div>
+    <div><h3>VoiceStudio is not on the phone</h3><p class="soft">It runs on a computer, so localhost works only over a USB link. The address will be editable for Wi-Fi.</p></div>
+    <div><h3>Pocket is gone</h3><p class="soft">It closed in July 2025, and its export was CSV, not OPML. Import covers Feedly and Inoreader.</p></div>
+    <div><h3>Under 10 ms between stories is a target</h3><p class="soft">The design supports it, but only a phone measurement can prove it.</p></div>
+    <div><h3>"Zero sibilance" became a number</h3><p class="soft">Removing every "s" makes speech lisp. The de-esser cuts spikes by up to 8 dB.</p></div>
+  </div>
+</div></section>
+
+<section class="band end"><div class="in">
+  <h2>Vote in the EchoNews thread</h2>
+  <p style="margin-top:10px;max-width:40em">Reply A or B there. No app code changes until you do.</p>
+</div></section>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const S=[
+ {t:'Central bank holds rates as inflation cools',s:'The Ledger',d:351,st:'Ready'},
+ {t:'Chipmaker unveils a speech model that runs on phones',s:'Circuit Daily',d:268,st:'Ready'},
+ {t:'Coastal grid upgrade clears its final review',s:'Harbor Post',d:412,st:'Queued'}];
+const engs=['System','Piper, on phone','VoiceStudio'],spds=[1,1.25,1.5,2,2.5],slps=['Sleep','15 min','30 min','60 min','End'];
+let i=0,p=134,on=false,sp=0,sl=0,en=0,hist=[],from=null,hide=0;
+const f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
+const N=56;$('wave').innerHTML=Array.from({length:N},()=>'<i></i>').join('');
+const bars=[...$('wave').children];
+const shape=()=>bars.forEach((b,k)=>b.style.height=(18+Math.abs(Math.sin(k*1.7+i*2)*Math.cos(k*.43+i))*78)+'%');
+function draw(){
+  const s=S[i];$('ttl').textContent=s.t;$('src').textContent=s.s;$('pos').max=s.d;$('pos').value=p;
+  $('pos').setAttribute('aria-valuetext',f(p)+' of '+f(s.d));
+  $('t0').textContent=f(p);$('t1').textContent='-'+f(s.d-p);
+  bars.forEach((b,k)=>b.className=k/N<p/s.d?'p':'');
+  $('pp').setAttribute('d',on?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 2l16 10L6 22z');$('play').setAttribute('aria-label',on?'Pause':'Play');
+}
+function queue(){
+  $('q').innerHTML=S.map((s,k)=>`<button data-k="${k}" aria-current="${k===i}"><span>${s.t}</span><span class="num">${k===i?'Playing':k===i+1?'Ready':k<i?'Played':s.st}</span></button>`).join('');shape();draw();
+}
+function push(a){hist.push(a);if(hist.length>50)hist.shift();pill()}
+function pill(){
+  clearTimeout(hide);const h=hist[hist.length-1];$('undo').hidden=!h;if(!h)return;
+  $('undo').textContent='Undo jump, back to '+f(h.p);hide=setTimeout(()=>$('undo').hidden=true,8000);
+}
+function go(k){if(k<0||k>=S.length||k===i)return;push({i,p});i=k;p=0;queue()}
+$('pos').addEventListener('input',e=>{if(from===null)from=p;p=+e.target.value;draw()});
+$('pos').addEventListener('change',()=>{if(from!==null&&Math.abs(from-p)>1)push({i,p:from});from=null});
+$('undo').onclick=()=>{const h=hist.pop();if(h){i=h.i;p=h.p;queue()}pill()};
+$('q').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)};
+$('play').onclick=()=>{on=!on;draw()};$('next').onclick=()=>go(i+1);
+$('prev').onclick=()=>{if(p>3){push({i,p});p=0;draw()}else go(i-1)};
+$('spd').onclick=()=>{sp=(sp+1)%spds.length;$('spd').textContent=(spds[sp]%1?spds[sp]:spds[sp]+'.0')+'x'};
+$('slp').onclick=()=>{sl=(sl+1)%slps.length;$('slp').textContent=slps[sl]};
+$('eng').onclick=()=>{en=(en+1)%engs.length;$('eng').textContent=engs[en]};
+$('dsp').onclick=()=>{const v=$('dsp').getAttribute('aria-pressed')!=='true';$('dsp').setAttribute('aria-pressed',v);$('dsp').innerHTML=v?'On <em>+6.5 dB</em>':'Off <em>original</em>'};
+setInterval(()=>{if(!on||from!==null)return;p+=spds[sp]/4;if(p>=S[i].d){if(i<S.length-1){i++;p=0;queue()}else{p=S[i].d;on=false}}draw()},250);
+function tab(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
+$('tabs').onclick=e=>{if(e.target.dataset.v)tab(e.target.dataset.v)};
+function art(web){
+  $('clean').setAttribute('aria-pressed',!web);$('full').setAttribute('aria-pressed',web);
+  $('art').innerHTML=web?'<div class="web"><div>We use cookies. Accept all?</div><b>Central bank holds rates as inflation cools</b><p>Policymakers signalled patience on Thursday.</p><div>Advertisement</div><p>Share this story</p></div>'
+  :'<div class="art"><h3>Central bank holds rates as inflation cools</h3><p>Policymakers signalled patience on Thursday, pointing to 3% price growth and a steady labour market.</p><p>"We can afford to wait," the governor said.</p><p>Markets had expected the decision. Analysts now see the first cut in the spring.</p></div>';
+}
+$('clean').onclick=()=>art(false);$('full').onclick=()=>art(true);
+$('imp').onclick=()=>$('msg').textContent='12 added, 3 already here, 1 invalid';
+$('exp').onclick=()=>$('msg').textContent='Saved 15 feeds to echonews.opml';
+function opt(b){
+  document.body.classList.toggle('b',b);$('optA').setAttribute('aria-pressed',!b);$('optB').setAttribute('aria-pressed',b);
+  if(b)on=false;draw();tab(b?'read':'listen');
+  $('why').textContent=b?'The app already has a playlist built, though it has not run on a phone yet. Choosing B means taking it out.':'Builds on the app already in the repository, and adds voice processing, OPML, Undo Jump and two more voices.';
+}
+$('optA').onclick=()=>opt(false);$('optB').onclick=()=>opt(true);
+const R=[[60,1.5],[89,1.5],[124,1.4],[158,1.2],[202,.9],[257,.5],[328,.2],[418,.1],[533,.2],[627,.6],[738,1.7],[867,3.4],[1020,5.2],[1199,6.3],[1410,6.5],[1949,6.5],[2695,6.5],[3436,6.5],[3726,6.1],[4040,4.6],[4381,2.1],[4750,.1],[5151,0],[8372,0],[16000,0]];
+const X=h=>Math.log(h/60)/Math.log(16000/60)*100,Y=d=>(8-d)/9*100;
+const L=R.map(([h,d])=>X(h).toFixed(1)+','+Y(d).toFixed(1)).join(' ');
+$('plot').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(5000)}" y="0" width="${X(8000)-X(5000)}" height="100" fill="#4a1f16"/><path d="M0 ${Y(0)}H100M0 ${Y(6.5)}H100" stroke="#5c4620" vector-effect="non-scaling-stroke"/><polygon points="0,${Y(0)} ${L} 100,${Y(0)}" fill="#f59e0b55"/><polyline points="${L}" fill="none" stroke="#F59E0B" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`
+ +[[6.5,'+6.5'],[0,'0 dB']].map(([d,t])=>`<span class="y" style="top:${Y(d)}%">${t}</span>`).join('')+[[120,'120 Hz'],[1000,'1k'],[4000,'4k'],[8000,'8k']].map(([h,t])=>`<span class="x" style="left:${X(h)}%">${t}</span>`).join('')
+ +`<span style="left:${X(6330)}%;top:8px;transform:translateX(-50%);color:#ffb9a3;white-space:nowrap">De-esser</span>`;
+$('cmp').innerHTML='<div>Feature<span>A</span><span>B</span></div>'+[['RSS, Atom and Google News feeds',1],['Clean reader with Full Web fallback',1],['Links resolved to the publisher',1],['OPML import and export',0],['Text cleaned for speech',0],['Three voices: System, Piper, VoiceStudio',0],['32-bit float voice processing',0],['Continuous playlist, next story prepared ahead',0],['Undo Jump, last 50 jumps',0],['Lock screen, 1.0x to 2.5x, sleep timer, headset pause',0]].map(([t,b])=>`<div>${t}<span class="y">Yes</span><span class="${b?'y':''}">${b?'Yes':'No'}</span></div>`).join('');
+art(false);queue();opt(false);
+}
+</script>
 </body>
 </html>

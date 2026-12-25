@@ -2,14 +2,17 @@
 paths:
   - "src/engine/news/**"
   - "src/components/reader/**"
+  - "app/src/main/java/com/fitzy/echonews/engine/news/**"
+  - "app/src/main/java/com/fitzy/echonews/components/reader/**"
 ---
-# News Engine Rules
+# News Engine Rules (SPEC F1, F2, F7, F8)
 
-- Parse with a streaming/namespace-aware XML parser; never regex XML.
-- Support RSS 2.0 + Atom 1.0. Field map is in ARCHITECTURE.md §3; do not invent fields.
-- Conditional GET (ETag / If-Modified-Since); respect HTTP 304; timeouts 10s connect / 20s read.
-- Dedupe on `guid`, falling back to `link`. Never crash on malformed feeds; surface an error state.
-- Google News queries: build `https://news.google.com/rss/search?q=` + URL-encoded query. Its `link` format is UNVERIFIED (SPEC F1-AC6): capture a fixture before coding link resolution.
-- Extraction: Jsoup-based; <200 chars body => fall back to Full Web. Clean Reader WebView has JS disabled.
-- Proof-first: every parser bug gets a failing fixture in `src/test/resources/feeds/` before the fix.
-- Fixtures are recorded real responses; never hand-fabricate feed XML for a bug repro.
+- Parse XML with a namespace-aware parser, never regex. Reject `DOCTYPE` in RSS, Atom and OPML.
+- Field maps are in ARCHITECTURE.md §3; do not invent fields.
+- `https` only; 10 s connect, 20 s read; stop reading at 5 MiB even when `Content-Length` is missing.
+- Dedupe on `guid`, then `link`. A failed refresh keeps the items already shown.
+- Google News links never redirect to the publisher (F1-AC6 fixture). Use `PublisherResolver`; do not decode Google tokens.
+- Extraction keeps headings, lists, quotes and short paragraphs in order. Never drop article text by length alone.
+- Paywall, script-only or under 200 characters: return `NeedsFullWeb`. Never pass raw markup to TTS.
+- OPML import is all-or-nothing on a parse error, and reports added, skipped and invalid counts.
+- Every parser bug gets a failing test first. Feed bug fixtures are recorded responses, not invented XML.

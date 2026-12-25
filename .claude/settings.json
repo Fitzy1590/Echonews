@@ -9,7 +9,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "out=$(./gradlew check --offline -q 2>&1) || { echo \"$out\" | head -50 >&2; exit 2; }"
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" || exit 2; out=$(./gradlew check --offline -q 2>&1) || { echo \"$out\" | head -50 >&2; exit 2; }"
           }
         ]
       }
@@ -22,6 +22,7 @@
       "Read(app/build/**)",
       "Read(*.lock)",
       "Read(./.env*)",
+      "Read(**/*.env*)",
       "Read(**/*.jks)",
       "Read(**/*.p12)",
       "Edit(.github/workflows/**)",
