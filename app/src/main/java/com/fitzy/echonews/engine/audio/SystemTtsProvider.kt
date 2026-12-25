@@ -13,11 +13,6 @@ import java.util.UUID
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-interface TTSProvider {
-    /** Writes spoken audio for [text] to [out]. Throws on failure. One call at a time. */
-    suspend fun synthesize(text: String, out: File)
-}
-
 /** Android system TextToSpeech -> WAV files (the platform engine cannot stream into ExoPlayer). */
 class SystemTtsProvider(private val context: Context) : TTSProvider {
     private var ready: CompletableDeferred<TextToSpeech>? = null

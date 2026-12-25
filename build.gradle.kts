@@ -8,6 +8,7 @@ plugins {
 
 dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
+    implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.10.2")
     testImplementation(kotlin("test"))
 }
 
@@ -18,7 +19,8 @@ sourceSets {
     main {
         kotlin.setSrcDirs(listOf("app/src/main/java"))
         val base = "com/fitzy/echonews/engine"
-        kotlin.include("$base/news/**", "$base/text/**", "$base/queue/**", "$base/audio/dsp/**", "$base/audio/JumpHistory.kt")
+        kotlin.include("$base/news/**", "$base/text/**", "$base/queue/**", "$base/audio/dsp/**", "$base/audio/JumpHistory.kt",
+            "$base/audio/TtsProviders.kt", "$base/audio/TTSEngine.kt")
     }
     test { kotlin.setSrcDirs(listOf("src/test/kotlin")); resources.setSrcDirs(listOf("src/test/resources")) }
 }
