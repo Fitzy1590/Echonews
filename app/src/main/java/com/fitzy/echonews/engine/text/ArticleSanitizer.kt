@@ -1,13 +1,22 @@
 package com.fitzy.echonews.engine.text
 
 import org.jsoup.Jsoup
+import org.jsoup.nodes.Document
+import org.jsoup.nodes.Element
 
 /** Pure, deterministic. Order: DOM strip -> line strip -> speech normalization (ARCHITECTURE §4). */
 object ArticleSanitizer {
-    internal val junkSelector = listOf(
-        "script", "style", "noscript", "figcaption", "aside", "form", "nav", "footer", "iframe", "button",
-    ).plus(listOf("cookie", "consent", "gdpr", "share", "social", "sponsor", "promo", "newsletter", "related")
-        .flatMap { listOf("[class*=$it]", "[id*=$it]") }).joinToString(",")
+    private const val junkTags = "script,style,noscript,figcaption,aside,form,nav,footer,iframe,button"
+    private val junkNames = listOf("cookie", "consent", "gdpr", "share", "social", "sponsor", "promo", "newsletter", "related")
+        .flatMap { listOf("[class*=$it]", "[id*=$it]") }.joinToString(",")
+
+    /** Removes boilerplate, but never a class/id match that holds most of the paragraph text (F3-AC6). */
+    internal fun stripJunk(doc: Document) {
+        doc.select(junkTags).remove()
+        fun prose(e: Element) = e.select("p").sumOf { it.text().length }
+        val total = prose(doc.body())
+        doc.body().select(junkNames).filter { total == 0 || prose(it) * 2 <= total }.forEach { it.remove() }
+    }
 
     private val lineRules = listOf(
         "(we use|this (web)?site uses) cookies\\b.*", "accept( all)?( cookies)?", ".{0,40}cookie (policy|settings|preferences)",
@@ -28,7 +37,7 @@ object ArticleSanitizer {
 
     fun sanitizeHtml(html: String): String {
         val doc = Jsoup.parse(html)
-        doc.select(junkSelector).remove()
+        stripJunk(doc)
         val blocks = doc.select("p,h1,h2,h3,h4,h5,h6,li").map { it.text() }
         val text = if (blocks.isEmpty()) doc.body().text() else blocks.joinToString("\n")
         return normalizeSpeech(sanitizeText(text))

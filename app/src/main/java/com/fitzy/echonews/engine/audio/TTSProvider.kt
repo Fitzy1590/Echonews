@@ -29,7 +29,7 @@ class SystemTtsProvider(private val context: Context) : TTSProvider {
             tts = TextToSpeech(context) { status ->
                 val t = tts
                 if (status == TextToSpeech.SUCCESS && t != null) deferred.complete(t)
-                else deferred.completeExceptionally(IllegalStateException("System TTS unavailable"))
+                else { ready = null; deferred.completeExceptionally(IllegalStateException("System TTS unavailable")) } // retry next time
             }
         }
         d.await()

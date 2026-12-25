@@ -94,3 +94,21 @@ class FeedAggregator(private val fetch: (String) -> String) {
         mergeItems(emptyList(), FeedParser.parse(fetch(url)).items).sortedByDescending { it.publishedAt ?: 0L }
     }
 }
+
+/** Reads at most [max] bytes and fails beyond that, whether or not a length was declared (F1-AC7). */
+fun readCapped(input: java.io.InputStream, max: Long): ByteArray {
+    val out = java.io.ByteArrayOutputStream()
+    val buf = ByteArray(8192)
+    while (true) {
+        val n = input.read(buf)
+        if (n < 0) return out.toByteArray()
+        check(out.size() + n <= max) { "Response too large" }
+        out.write(buf, 0, n)
+    }
+}
+
+/** New items; a source that failed keeps what was already shown (F1-AC3). */
+fun mergeRefresh(previous: List<FeedItem>?, results: List<Result<List<FeedItem>>>): List<FeedItem> {
+    val kept = if (results.any { it.isFailure }) previous.orEmpty() else emptyList()
+    return (results.flatMap { it.getOrDefault(emptyList()) } + kept).distinctBy { it.guid }.sortedByDescending { it.publishedAt ?: 0L }
+}

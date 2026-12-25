@@ -24,6 +24,7 @@ import com.fitzy.echonews.components.reader.ArticleReader
 import com.fitzy.echonews.engine.news.DefaultFeeds
 import com.fitzy.echonews.engine.news.FeedItem
 import com.fitzy.echonews.engine.news.customFeedUrl
+import com.fitzy.echonews.engine.news.mergeRefresh
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -57,8 +58,7 @@ fun AppRoot(app: EchoNewsApp) {
         loading[cat] = true; errors.remove(cat)
         scope.launch {
             val results = withContext(Dispatchers.IO) { urls.map { app.aggregator.load(it) } }
-            val merged = results.flatMap { it.getOrDefault(emptyList()) }.distinctBy { it.guid }.sortedByDescending { it.publishedAt ?: 0L }
-            items[cat] = merged
+            items[cat] = mergeRefresh(items[cat], results)
             if (urls.isNotEmpty() && results.all { it.isFailure }) errors[cat] = "Could not load feed: ${results.first().exceptionOrNull()?.message}"
             loading[cat] = false
         }

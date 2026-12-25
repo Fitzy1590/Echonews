@@ -1,5 +1,6 @@
 package com.fitzy.echonews
 
+import com.fitzy.echonews.engine.news.readCapped
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.util.concurrent.TimeUnit
@@ -14,8 +15,8 @@ class Http {
         client.newCall(req).execute().use { r ->
             check(r.isSuccessful) { "HTTP ${r.code}" }
             val body = r.body
-            check(body.contentLength() <= MAX_BYTES) { "Response too large" }
-            return body.string()
+            val bytes = readCapped(body.byteStream(), MAX_BYTES)
+            return bytes.toString(body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8)
         }
     }
     private companion object { const val MAX_BYTES = 5L * 1024 * 1024 }
