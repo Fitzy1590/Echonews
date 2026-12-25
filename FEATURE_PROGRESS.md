@@ -3,7 +3,10 @@
 A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
 ## Now (2026-12-25)
-Option A voted. UI theme waits for the user's pick of a design concept.
+Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_CARD.html`, concepts 1 to 6).
+- [ ] Selected concept: none yet.
+
+**Baseline audit of the current interface (concept 0):** same bordered tile for every item; "Play Story" and "Add to Playlist" text buttons repeat on each story; planned fonts not bundled; 6dp and 12dp spacing off the ramp; 11sp text on custom feed rows; no queue reordering.
 **The Android app has not been compiled since these changes:** the cloud session cannot reach `dl.google.com`.
 58 JVM tests pass in a copy of the Android-free sources.
 

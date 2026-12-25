@@ -5,7 +5,9 @@ paths:
 ---
 # HUD UI Rules
 
-Tokens: bg `#0B0E14` (Obsidian), play `#10B981` (Emerald), active queue `#00F2FE` (Cyan), progress `#F59E0B` (Amber).
+The design concept is not chosen yet (SPEC F6-AC5). Do not change theme, fonts or layout until it is.
+
+Current tokens: bg `#0B0E14` (Obsidian), play `#10B981` (Emerald), active queue `#00F2FE` (Cyan), progress `#F59E0B` (Amber).
 Fonts: Inter (UI), Merriweather (reader body), JetBrains Mono (metrics: time, speed, queue count).
 - Min touch target 44dp; spacing on an 8dp grid; contrast >= 4.5:1. Text on Emerald is `#04130D`, never white (2.5:1).
 - Transitions 0 ms (snap). No decorative animation.

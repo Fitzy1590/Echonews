@@ -59,6 +59,11 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 - **F6-AC3 (Built)** Screen changes are instant, with no transition.
 - **F6-AC4 (New)** Text contrast is at least 4.5:1, checked by a unit test. White on Emerald is 2.5:1 and fails, so text on Emerald uses `#04130D` (7.5:1).
 
+- **F6-AC5 (waiting)** Given the concepts in `VOTING_CARD.html`, When the user picks one or a mix, Then it is recorded here as `- [x]` and its fonts, colours and shapes replace the F6-AC2 tokens. No theme code before that.
+  - [ ] Selected concept: none yet.
+- **F6-AC6 (New)** Spacing uses 4, 8, 16, 24 and 32dp only. Today 6dp and 12dp appear.
+- **F6-AC7 (New)** Given a queue of two or more, Then stories can be reordered with a handle of at least 44dp.
+
 ## F7 Canonical URL resolver (`engine/news/CanonicalUrlResolver.kt`)
 - **F7-AC1 (Built)** Given a Google News item, When opened or queued, Then the resolver finds the publisher's own feed from its homepage, matches the story by title (Jaccard 0.85 or more), and returns the publisher's `https` link.
 - **F7-AC2 (Built)** Given no match, an error or a non-`https` source, Then it returns null and the story opens in Full Web on the Google link.

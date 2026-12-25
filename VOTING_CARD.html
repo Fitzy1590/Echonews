@@ -2,238 +2,171 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>EchoNews voting card</title>
-<meta name="claude:search" content="Interactive mockup and vote page for EchoNews, an Android news reader that plays articles as a continuous audio playlist. A person switches between Option A, the full audio suite, and Option B, a reader only, tries the player, queue, undo jump and reader, then compares what each option includes. Dark phone-style design with emerald, cyan and amber controls.">
+<title>EchoNews design concepts</title>
+<meta name="claude:search" content="Six visual design concepts for EchoNews, an Android news reader that reads articles aloud as a playlist, shown beside the current interface. Each phone mockup switches between a listening screen and a reading screen, plays, scrubs and offers an undo. Covers fonts, colour palettes and component shapes so a person can pick one or mix two.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&family=Merriweather:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Fira+Code:wght@500&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&family=Lora:wght@600;700&family=Merriweather:wght@400;700&family=Noto+Sans:wght@400;600&family=Outfit:wght@500;700&family=Plus+Jakarta+Sans:wght@600;700&family=Roboto:wght@400;500&family=Source+Serif+4:wght@400;600&family=Space+Grotesk:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0B0E14;--deep:#070A0F;--panel:#121826;--line:#28324a;--ink:#E6EAF2;--soft:#A3AEC4;--go:#10B981;--on:#04130D;--cyan:#00F2FE;--amber:#F59E0B;--read:Merriweather,Georgia,serif;--num:"JetBrains Mono",ui-monospace,monospace}
+:root{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:#15171c;color:#ECEEF2;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p{margin:0}
-h1{font-size:clamp(30px,5vw,46px);line-height:1.06;font-weight:700;letter-spacing:-.02em;text-wrap:balance}
-h2{font-size:clamp(22px,3vw,30px);line-height:1.15;font-weight:700;letter-spacing:-.01em}
-button{font:600 15px/1.2 Inter,system-ui,sans-serif;color:var(--ink);background:none;border:0;padding:0 14px;min-height:44px;border-radius:10px;cursor:pointer}
-button:focus-visible,input:focus-visible+.wave,summary:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
-.num{font-family:var(--num);font-variant-numeric:tabular-nums;font-size:14px}
+header,main,footer{max-width:1200px;margin:auto;padding:32px 16px}
+h1{font:700 clamp(30px,5vw,46px)/1.08 Outfit,Inter,sans-serif;text-wrap:balance}
+header p{color:#AEB4C0;max-width:40em;margin-top:16px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-top:24px}
+nav a{min-width:44px;min-height:44px;display:grid;place-items:center;padding:0 16px;border:1px solid #3a3f4b;border-radius:8px;color:inherit;text-decoration:none;font-weight:600}
+main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,344px),1fr));gap:48px 24px;padding-top:0}
+article{display:flex;flex-direction:column;gap:16px;scroll-margin-top:16px}
+article h2{font-size:21px;line-height:1.25}
+article p{color:#AEB4C0;font-size:14px}
+article p b{color:#ECEEF2;font-weight:600}
+.sw{display:flex;gap:4px;flex-wrap:wrap}
+.sw span{font:500 13px "JetBrains Mono",monospace;padding:4px 8px;border-radius:4px;border:1px solid #ffffff2e}
+.phone{height:688px;border-radius:32px;border:8px solid #000;overflow:hidden;display:flex;flex-direction:column;background:var(--bg);color:var(--ink);font:400 15px/1.45 var(--body);position:relative}
+.phone button{font:600 14px/1.2 var(--body);color:var(--ink);background:none;border:0;min-width:44px;min-height:44px;cursor:pointer;padding:0 8px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #7cc7ff;outline-offset:1px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 8px;gap:8px}
+.top b{font:700 22px var(--head)}
+.seg{display:flex}.seg button{border-bottom:2px solid transparent;color:var(--soft)}.seg [aria-pressed=true]{color:var(--ink);border-color:var(--acc)}
+.scr{flex:1;overflow:auto;padding:8px 16px 16px;display:flex;flex-direction:column;gap:16px}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;font-size:13px}
 .soft{color:var(--soft)}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.in{max-width:1120px;margin:auto}
-.top .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,400px);gap:clamp(24px,5vw,72px);align-items:start}
-.lead{display:grid;gap:18px;padding-top:clamp(0px,3vw,40px)}
-.lead p{max-width:34em}
-.pick{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.pick button{text-align:left;padding:14px;border:1px solid var(--line);display:grid;gap:4px;align-content:start}
-.pick small{font-weight:400;font-size:14px;color:var(--soft);line-height:1.4}
-.pick [aria-pressed=true]{border-color:var(--go);background:#0d2420}
-/* phone */
-.phone{background:var(--deep);border:1px solid #2b3550;border-radius:38px;padding:10px;box-shadow:0 24px 60px #0008}
-.scr{background:var(--bg);border-radius:29px;overflow:hidden;height:704px;display:flex;flex-direction:column;position:relative}
-.bar{display:flex;justify-content:space-between;align-items:center;padding:14px 18px 8px}
-.bar b{font-size:18px}
-.view{flex:1;overflow:auto;padding:4px 12px 12px;display:none}
-.view.on{display:block}
-.bento{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.now{grid-column:1/-1;background:linear-gradient(170deg,#0f2b27,#0d1a20);border-radius:20px;padding:16px}
-.now h3{font:700 19px/1.35 var(--read);margin:4px 0 2px}
-.scrub{position:relative;height:56px;margin-top:10px}
-.scrub input{position:absolute;inset:0;width:100%;height:100%;margin:0;opacity:0;cursor:pointer;z-index:1}
-.wave{height:100%;display:flex;align-items:center;gap:2px;border-radius:6px}
-.wave i{flex:1;background:#38506a;border-radius:2px}
-.wave i.p{background:var(--amber)}
-.times{display:flex;justify-content:space-between}
-.ctl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.ctl svg{display:block;fill:currentColor}
-.ctl button{width:52px;padding:0;display:grid;place-items:center}
-#play{width:64px;height:64px;border-radius:50%;background:var(--go);color:var(--on)}
-.tag{font:500 14px var(--num)!important;color:var(--amber)!important}
-.list{grid-column:1/-1;background:#0e1420;border-radius:20px;padding:12px 6px 6px}
-.list h3,.voice h3{font-size:14px;font-weight:600;color:var(--soft);padding:0 10px 6px}
-.list button{width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;text-align:left;padding:8px 10px;font-weight:500;min-height:52px}
-.list button span:last-child{color:var(--soft);font-size:13px}
-.list [aria-current=true]{color:var(--cyan);background:#062a33}
-.list [aria-current=true] span:last-child{color:var(--cyan)}
-.voice{background:#1d1608;border-radius:20px;padding:14px 6px 6px}
-.voice h3{color:#e2bd7d}
-.voice button{width:100%;text-align:left;padding:0 10px}
-.voice em{font-style:normal;font-weight:400;color:#e2bd7d}
-.voice.c{background:#0b1c2b}.voice.c h3,.voice.c em{color:#9cc4e4}
-#undo{position:absolute;left:50%;bottom:78px;transform:translateX(-50%);background:var(--cyan);color:#03222a;border-radius:30px;padding:0 20px;min-height:48px;white-space:nowrap;box-shadow:0 8px 24px #000a}
-#undo[hidden]{display:none}
-.tabs{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:var(--deep);padding:6px 8px 10px}
-.tabs button{color:var(--soft)}
-.tabs [aria-pressed=true]{color:var(--ink);background:#182136}
-.seg{display:flex;gap:4px;background:var(--deep);border-radius:12px;padding:4px;margin-bottom:14px}
-.seg button{flex:1}.seg [aria-pressed=true]{background:#1f2a42}
-.art{font:400 17px/1.75 var(--read);color:#d8deea;padding:0 6px}
-.art h3{font:700 22px/1.35 var(--read);color:var(--ink)}.art p{margin-top:12px}
-.web{background:#f4f1ea;color:#1b1b1b;border-radius:10px;padding:16px;font:15px/1.5 Georgia,serif}
-.web div{background:#dcd5c5;padding:14px;margin:10px 0;font:14px Inter,sans-serif}
-.feeds{display:grid;gap:8px}
-.feeds .row{display:flex;justify-content:space-between;gap:10px;padding:14px;background:#0e1420;border-radius:14px}
-.feeds .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-.feeds .two button{border:1px solid var(--line)}
-#msg{min-height:24px;color:var(--amber);padding:0 6px}
-body.b .a-only{display:none}
-/* lower */
-.sound{background:#1a1306}
-.sound .in{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
-.sound p{margin-top:12px;color:#e6d6b8}
-.plot{position:relative;height:270px;margin:0 0 26px 34px}
-.plot svg{width:100%;height:100%;overflow:visible}
-.plot span{position:absolute;font:500 13px var(--num);color:#d9b98a}
-.plot .y{right:100%;margin-right:8px;transform:translateY(-50%);white-space:nowrap}.plot .x{top:100%;margin-top:6px;transform:translateX(-50%)}
-.cmp{display:grid;gap:2px;margin-top:20px}
-.cmp div{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:8px;padding:12px 0;border-top:1px solid var(--line);align-items:center}
-.cmp div:first-child{border:0;font-weight:700}
-.cmp span{text-align:center;color:var(--soft)}.cmp .y{color:var(--go);font-weight:700}
-.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px 40px;margin-top:22px}
-.facts h3{font-size:17px;line-height:1.35;margin-bottom:6px}
-.end{background:#0d2420}
-@media(max-width:820px){.top .in,.sound .in{grid-template-columns:minmax(0,1fr)}.phone{width:100%;max-width:400px;margin:auto}}
-@media(max-width:420px){.phone{padding:6px;border-radius:32px}.scr{border-radius:26px}.cmp div{grid-template-columns:minmax(0,1fr) 54px 54px}}
+.ttl{font:700 22px/1.25 var(--head)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--bar) var(--p),var(--rail) var(--p))}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;border-radius:var(--thumb,50%);background:var(--bar);margin-top:-6px}
+input[type=range]::-moz-range-track{height:4px;background:var(--rail)}
+input[type=range]::-moz-range-progress{height:4px;background:var(--bar)}
+input[type=range]::-moz-range-thumb{width:16px;height:16px;border:0;background:var(--bar)}
+.row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.phone .play{width:64px;height:64px;border-radius:var(--pr,50%);background:var(--play);color:var(--onplay);display:grid;place-items:center;padding:0}
+.play svg,.ic svg{width:24px;height:24px;fill:currentColor}
+.q{display:flex;flex-direction:column;gap:var(--qgap,8px)}
+.phone .q button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center;text-align:left;padding:8px;min-height:56px;font-weight:500}
+.q small{font:500 13px var(--mono);color:var(--soft)}
+.phone .undo{position:absolute;left:50%;transform:translateX(-50%);bottom:16px;white-space:nowrap;padding:0 16px;background:var(--undo,var(--ink));color:var(--onundo,var(--bg));border-radius:var(--ur,24px);box-shadow:0 8px 24px #0006}
+.phone .undo[hidden]{display:none}
+.art{font:400 16px/1.75 var(--read,var(--body));display:flex;flex-direction:column;gap:16px}
+.art mark{background:var(--mark,transparent);color:inherit}
+.chips{display:flex;gap:8px;overflow-x:auto;flex:none}.phone .chips button{border:1px solid var(--rail);border-radius:var(--r);padding:0 16px;white-space:nowrap}
+
+/* 0 current app */
+.c0{--bg:#0B0E14;--ink:#E6EAF2;--soft:#8A94A8;--acc:#10B981;--play:#10B981;--onplay:#04130D;--bar:#F59E0B;--rail:#232B3D;--head:system-ui;--body:system-ui;--mono:monospace;--r:4px}
+.c0 .tile{background:#171D2B;border:1px solid #232B3D;border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.c0 .tile .row{justify-content:flex-start}
+.c0 .tile button{border:1px solid #232B3D;border-radius:4px;padding:0 16px}.phone.c0 .tile .go{background:#10B981;color:#04130D}
+.c0 .dock{background:#121723;padding:8px 12px}.c0 .play{width:48px;height:48px}
+/* 1 obsidian glass */
+.c1{--bg:#0B0E14;--ink:#EAF0FA;--soft:#9AA6BE;--acc:#00F2FE;--play:#10B981;--onplay:#04130D;--bar:#F59E0B;--rail:#27324a;--head:Outfit,sans-serif;--body:Inter,sans-serif;--mono:"JetBrains Mono",monospace;--r:16px;background:radial-gradient(120% 60% at 80% 0,#12314a,#0B0E14 70%)}
+.c1 .glass{background:#ffffff0d;border:1px solid #ffffff1f;border-top-color:#ffffff4a;border-radius:16px;padding:16px}
+.c1 .q button{border-radius:12px;background:#ffffff08;border:1px solid #ffffff14}
+.phone.c1 .q [aria-current=true]{border-color:#00F2FE;box-shadow:0 0 0 3px #00f2fe26;color:#00F2FE}
+/* 2 swiss */
+.c2{--bg:#F8F9FA;--ink:#111827;--soft:#4B5563;--acc:#C81E2D;--play:#111827;--onplay:#F8F9FA;--bar:#E63946;--rail:#111827;--head:"Space Grotesk",sans-serif;--body:Inter,sans-serif;--read:"Source Serif 4",serif;--mono:"Space Mono",monospace;--r:0;--pr:0;--ur:0;--thumb:0;--qgap:0}
+.c2 input[type=range]::-webkit-slider-runnable-track{background:linear-gradient(90deg,var(--bar) var(--p),#cfd3d9 var(--p))}
+.c2 .top{border-bottom:1px solid #111827}.c2 .ttl{font-size:30px;line-height:1.1;letter-spacing:-.02em}
+.c2 .big{font:700 48px/1 "Space Mono",monospace;letter-spacing:-.04em}
+.c2 .rule{border-top:1px solid #111827;padding-top:16px}
+.c2 .q button{border-top:1px solid #111827;padding:8px 0}.phone.c2 .q [aria-current=true]{color:#C81E2D}.c2 [aria-current] small{color:inherit}
+/* 3 papercraft */
+.c3{--bg:#FDFBF7;--ink:#2F3E46;--soft:#5d6a70;--acc:#A8432A;--play:#E07A5F;--onplay:#20130e;--bar:#A8432A;--rail:#e3d9c8;--head:Lora,serif;--body:Inter,sans-serif;--read:Merriweather,serif;--mono:Inter,sans-serif;--r:8px}
+.c3 .paper{background:#fff;border:1px solid #e3d9c8;border-radius:8px;box-shadow:4px 4px 0 #e3d9c8;padding:16px}
+.c3 .q button{background:#fff;border:1px solid #e3d9c8;border-radius:8px;box-shadow:2px 2px 0 #e3d9c8}
+.phone.c3 .q [aria-current=true]{background:#2F3E46;color:#FDFBF7}.c3 [aria-current] small{color:inherit}
+/* 4 bento */
+.c4{--bg:#0F172A;--ink:#E8EEF9;--soft:#A2B0CA;--acc:#60A5FA;--play:#3B82F6;--onplay:#06101f;--bar:#3B82F6;--rail:#334155;--head:"Plus Jakarta Sans",sans-serif;--body:Inter,sans-serif;--mono:"Fira Code",monospace;--r:16px;--pr:16px}
+.c4 .grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;flex:none}
+.c4 .t{background:#1E293B;border-radius:16px;padding:16px}.c4 .wide{grid-column:1/-1}
+.phone.c4 .stat{background:#1E293B;border-radius:16px;padding:8px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:72px}
+.stat span{font:500 18px "Fira Code",monospace}.stat em{font-style:normal;font-weight:400;font-size:13px;color:var(--soft)}
+.c4 .drawer{background:#1E293B;border-radius:24px 24px 0 0;margin:0 -16px -16px;padding:8px 8px 16px;flex:1}
+.c4 .drawer:before{content:"";display:block;width:32px;height:4px;border-radius:2px;background:#64748B;margin:0 auto 8px}
+.phone.c4 .q [aria-current=true]{background:#3b82f633;border-radius:12px}
+/* 5 read along */
+.c5{--bg:#121015;--ink:#F1EDE6;--soft:#ABA4B5;--acc:#FFD84D;--play:#FFD84D;--onplay:#1b1500;--bar:#FFD84D;--rail:#3b3544;--head:Merriweather,serif;--body:"Noto Sans",sans-serif;--read:Merriweather,serif;--mono:"JetBrains Mono",monospace;--mark:#FFD84D;--r:4px;--ur:4px}
+.c5 .art{font-size:18px;line-height:1.8;color:#a79fb0}.c5 .art mark{color:#1b1500;box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:2px 4px}
+.c5 .dock{border-top:1px solid #3b3544;padding:0 16px 16px}.c5 .scr .ttl{color:var(--ink)}
+.c5 .play{width:56px;height:56px}
+/* 6 night radio */
+.c6{--bg:#1A0F11;--ink:#F6E7CF;--soft:#C3A993;--acc:#FF5A45;--play:#FF5A45;--onplay:#230603;--bar:#F6E7CF;--rail:#553137;--head:"Barlow Condensed",sans-serif;--body:Roboto,sans-serif;--mono:"Space Mono",monospace;--r:4px;--pr:8px;--ur:4px}
+.c6 .ttl{font-size:38px;line-height:1.05;font-weight:600}
+.c6 .dial{position:relative;height:112px;flex:none;margin:0 -16px;border-block:1px solid #553137;background:repeating-linear-gradient(90deg,#C3A99366 0 1px,transparent 1px 8px) bottom/100% 24px no-repeat #241416;display:flex}
+.phone.c6 .dial button{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;padding-top:16px;color:var(--soft);font:500 13px "Space Mono",monospace}
+.c6 .dial [aria-current=true]{color:#F6E7CF}
+.c6 .needle{position:absolute;top:64px;bottom:0;width:2px;background:#FF5A45;pointer-events:none;left:calc(var(--n)*33.33% + 16.66%)}
+.c6 .keys{display:grid;grid-template-columns:1fr 1fr 1.6fr 1fr 1fr;gap:4px}.phone.c6 .keys button{background:#2e1a1d;border-bottom:4px solid #0c0607;border-radius:8px;height:64px;width:100%;font-family:"Space Mono",monospace}
+.phone.c6 .keys .play{background:#FF5A45;border-bottom-color:#8d2a1c}
+.phone.c6 .q [aria-current=true]{color:#FF7A68}
+footer{border-top:1px solid #3a3f4b;color:#AEB4C0}
+footer h2{color:#ECEEF2;font-size:22px;margin-bottom:8px}
 </style>
 </head>
 <body>
-<section class="band top"><div class="in">
-  <div class="lead">
-    <h1>Pick what EchoNews becomes</h1>
-    <p class="soft">Switch options and the phone changes with you. Drag the waveform, tap a story in the queue, then undo the jump.</p>
-    <div class="pick" id="pick">
-      <button id="optA" aria-pressed="true">Option A, recommended<small>Full audio suite: feeds, reader, playlist, voice processing</small></button>
-      <button id="optB" aria-pressed="false">Option B<small>Reader only: no playlist, no audio processing</small></button>
-    </div>
-    <p class="soft" id="why"></p>
-    <p class="soft" style="font-size:14px">Sample stories. The mockup is silent.</p>
-  </div>
-  <div class="phone"><div class="scr">
-    <div class="bar"><b>EchoNews</b><span class="num soft" id="clock">3 stories</span></div>
-    <div class="view on a-only" id="v-listen"><div class="bento">
-      <div class="now">
-        <span class="soft" id="src"></span><h3 id="ttl"></h3>
-        <div class="scrub"><input type="range" id="pos" min="0" max="100" value="0" aria-label="Position in story"><div class="wave" id="wave" aria-hidden="true"></div></div>
-        <div class="times num"><span id="t0"></span><span class="soft" id="t1"></span></div>
-        <div class="ctl">
-          <button class="tag" id="spd" aria-label="Playback speed">1.0x</button>
-          <button id="prev" aria-label="Previous story"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 3h3v16H3zM20 3v16L7 11z"/></svg></button>
-          <button id="play" aria-label="Play"><svg width="24" height="24" viewBox="0 0 24 24"><path id="pp"/></svg></button>
-          <button id="next" aria-label="Next story"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M16 3h3v16h-3zM2 3v16l13-8z"/></svg></button>
-          <button class="tag" id="slp" aria-label="Sleep timer">Sleep</button>
-        </div>
-      </div>
-      <div class="list"><h3>Up next plays by itself</h3><div id="q"></div></div>
-      <div class="voice"><h3>Voice clarity</h3><button id="dsp" aria-pressed="true">On <em>+6.5 dB</em></button></div>
-      <div class="voice c"><h3>Voice</h3><button id="eng">System</button></div>
-    </div></div>
-    <div class="view" id="v-read">
-      <div class="seg"><button id="clean" aria-pressed="true">Clean</button><button id="full" aria-pressed="false">Full Web</button></div>
-      <div id="art"></div>
-    </div>
-    <div class="view" id="v-feeds"><div class="feeds">
-      <div class="row"><b>Top Stories</b><span class="soft">Google News</span></div>
-      <div class="row"><b>Tech</b><span class="soft">Google News</span></div>
-      <div class="row"><b>chip exports</b><span class="soft">Your search</span></div>
-      <div class="two a-only"><button id="imp">Import OPML</button><button id="exp">Export OPML</button></div>
-      <p id="msg" role="status"></p>
-    </div></div>
-    <button id="undo" class="a-only" hidden></button>
-    <div class="tabs" id="tabs"><button data-v="listen" class="a-only" aria-pressed="true">Listen</button><button data-v="read" aria-pressed="false">Read</button><button data-v="feeds" aria-pressed="false">Feeds</button></div>
-  </div></div>
-</div></section>
-
-<section class="band sound"><div class="in">
-  <div><h2>What Option A does to the voice</h2>
-    <p>The curve is the computed response of the planned filters: a little warmth at the bottom, a 6.5 dB lift where words are understood, and nothing added where harsh "s" sounds live. A de-esser then turns those down only when they spike.</p>
-    <p>It runs before playback, in 32-bit float, and a limiter stops the lift from clipping.</p></div>
-  <div class="plot" id="plot" role="img" aria-label="Frequency response: plus 1.5 decibels near 100 hertz, plus 6.5 decibels from 1.3 to 3.4 kilohertz, zero from 5 kilohertz"></div>
-</div></section>
-
-<section class="band"><div class="in">
-  <h2>What you get</h2>
-  <div class="cmp" id="cmp"></div>
-</div></section>
-
-<section class="band" style="background:#0e1420"><div class="in">
-  <h2>Where the plan differs from the brief</h2>
-  <div class="facts">
-    <div><h3>Paywalled stories are skipped in the queue</h3><p class="soft">Opened by hand, they switch to the web page. In auto-play there is no text to read out, so the next story plays and the skipped one stays marked.</p></div>
-    <div><h3>Google News links do not redirect</h3><p class="soft">The app finds the same story in the publisher's own feed instead. How often that works is not yet measured.</p></div>
-    <div><h3>VoiceStudio is not on the phone</h3><p class="soft">It runs on a computer, so localhost works only over a USB link. The address will be editable for Wi-Fi.</p></div>
-    <div><h3>Pocket is gone</h3><p class="soft">It closed in July 2025, and its export was CSV, not OPML. Import covers Feedly and Inoreader.</p></div>
-    <div><h3>Under 10 ms between stories is a target</h3><p class="soft">The design supports it, but only a phone measurement can prove it.</p></div>
-    <div><h3>"Zero sibilance" became a number</h3><p class="soft">Removing every "s" makes speech lisp. The de-esser cuts spikes by up to 8 dB.</p></div>
-  </div>
-</div></section>
-
-<section class="band end"><div class="in">
-  <h2>Vote in the EchoNews thread</h2>
-  <p style="margin-top:10px;max-width:40em">Reply A or B there. No app code changes until you do.</p>
-</div></section>
-
+<header>
+  <h1>Which EchoNews do you want to hold?</h1>
+  <p>Six concepts beside the app as it is now. In each phone, switch between Listen and Read, press play, drag the progress line and tap Undo. Reply in the thread with a number, or mix two, such as "1 colours with 3 fonts". Sample stories, no sound.</p>
+  <nav id="nav" aria-label="Concepts"></nav>
+</header>
+<main id="m"></main>
+<footer>
+  <h2>My pick is 1, with 5's read-along added later</h2>
+  <p>Concept 1 is closest to the colours already in the code, so it is the least rework. Concept 5 is the most distinctive, but highlighting the spoken sentence needs timing for each sentence, which the phone's voice has not been shown to give for saved audio.</p>
+</footer>
 <script>
 {
-const $=i=>document.getElementById(i);
-const S=[
- {t:'Central bank holds rates as inflation cools',s:'The Ledger',d:351,st:'Ready'},
- {t:'Chipmaker unveils a speech model that runs on phones',s:'Circuit Daily',d:268,st:'Ready'},
- {t:'Coastal grid upgrade clears its final review',s:'Harbor Post',d:412,st:'Queued'}];
-const engs=['System','Piper, on phone','VoiceStudio'],spds=[1,1.25,1.5,2,2.5],slps=['Sleep','15 min','30 min','60 min','End'];
-let i=0,p=134,on=false,sp=0,sl=0,en=0,hist=[],from=null,hide=0;
-const f=x=>Math.floor(x/60)+':'+String(Math.floor(x%60)).padStart(2,'0');
-const N=56;$('wave').innerHTML=Array.from({length:N},()=>'<i></i>').join('');
-const bars=[...$('wave').children];
-const shape=()=>bars.forEach((b,k)=>b.style.height=(18+Math.abs(Math.sin(k*1.7+i*2)*Math.cos(k*.43+i))*78)+'%');
-function draw(){
-  const s=S[i];$('ttl').textContent=s.t;$('src').textContent=s.s;$('pos').max=s.d;$('pos').value=p;
-  $('pos').setAttribute('aria-valuetext',f(p)+' of '+f(s.d));
-  $('t0').textContent=f(p);$('t1').textContent='-'+f(s.d-p);
-  bars.forEach((b,k)=>b.className=k/N<p/s.d?'p':'');
-  $('pp').setAttribute('d',on?'M5 3h5v18H5zM14 3h5v18h-5z':'M6 2l16 10L6 22z');$('play').setAttribute('aria-label',on?'Pause':'Play');
+const S=[["Central bank holds rates as inflation cools","The Ledger",351],["Chipmaker unveils a speech model for phones","Circuit Daily",268],["Coastal grid upgrade clears final review","Harbor Post",412]];
+const P=["Policymakers signalled patience on Thursday.","Price growth slowed to 3 percent, and the labour market held steady.","\u201CWe can afford to wait,\u201D the governor said.","Analysts now expect the first cut in the spring."];
+const C=[
+["Now: the current app","System sans, system serif and monospace (the planned fonts are not bundled)",["#0B0E14","#10B981","#00F2FE","#F59E0B"],"4 px corners, 1 px borders, every item the same tile","Text buttons repeat on every story and the progress line is thin."],
+["Obsidian glass","Outfit headings, Inter text, JetBrains Mono numbers",["#0B0E14","#00F2FE","#10B981","#F59E0B"],"16 px corners, translucent panels, light top edge, glow only on the playing story","Familiar and calm. Least work from here."],
+["Swiss editorial","Space Grotesk headings, Source Serif 4 text, Space Mono numbers",["#F8F9FA","#111827","#E63946"],"Square corners, 1 px black rules, no shadows","Very legible and fast to scan. A light screen is bright at night."],
+["Paper studio","Lora headings, Merriweather text, Inter numbers",["#FDFBF7","#E07A5F","#2F3E46"],"8 px corners, solid offset shadows","Best for long reading. Also a light screen."],
+["Bento grid","Plus Jakarta Sans headings, Inter text, Fira Code numbers",["#0F172A","#3B82F6","#1E293B"],"16 px tiles, queue drawer","Most controls on one screen. It looks the most like other apps."],
+["Read along","Merriweather headings, Noto Sans controls, JetBrains Mono numbers",["#121015","#FFD84D","#F1EDE6"],"Almost no boxes: the article is the screen, and the spoken sentence is marked","Reading and listening become one view. Needs sentence timing."],
+["Night radio","Barlow Condensed headings, Roboto text, Space Mono numbers",["#1A0F11","#FF5A45","#F6E7CF"],"A tuner dial for the queue and large physical keys","Most character, easy to hit while walking. The dial gets crowded past five stories."]];
+const f=x=>Math.floor(x/60)+":"+String(Math.floor(x%60)).padStart(2,"0");
+const I={play:"M7 4l13 8-13 8z",pause:"M6 5h4v14H6zM14 5h4v14h-4z",prev:"M6 5h3v14H6zM19 5v14l-9-7z",next:"M15 5h3v14h-3zM5 5v14l9-7z"};
+const icon=n=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${I[n]}"/></svg>`;
+function phone(el,n){
+  const st={i:0,p:134,on:false,view:"listen",undo:null,sp:0},speeds=["1.0x","1.25x","1.5x","2.0x"];
+  const play=()=>`<button class="play" data-a="play" aria-label="${st.on?"Pause":"Play"}">${icon(st.on?"pause":"play")}</button>`;
+  const step=a=>`<button class="ic" data-a="${a}" aria-label="${a=="prev"?"Previous":"Next"} story">${icon(a)}</button>`;
+  const bar=()=>`<input type="range" min="0" max="${S[st.i][2]}" value="${st.p}" style="--p:${st.p/S[st.i][2]*100}%" aria-label="Position in story">`;
+  const times=()=>`<div class="row num"><span class="t0">${f(st.p)}</span><span class="soft t1">-${f(S[st.i][2]-st.p)}</span></div>`;
+  const ctl=()=>`<div class="row"><button data-a="speed" class="num">${speeds[st.sp]}</button>${step("prev")}${play()}${step("next")}<button class="num" data-a="sleep">Sleep</button></div>`;
+  const queue=()=>`<div class="q">${S.map((s,k)=>`<button data-k="${k}" aria-current="${k==st.i}"><span>${s[0]}</span><small>${k==st.i?"Playing":f(s[2])}</small></button>`).join("")}</div>`;
+  function listen(){
+    const [t,src]=S[st.i];
+    if(n==0)return `<div class="chips"><button>Top Stories</button><button>Tech</button><button>World</button></div>`+S.map((s,k)=>`<div class="tile"><span>${s[0]}</span><span class="num soft">${s[1]} \u00b7 2h</span><div class="row"><button class="go" data-k="${k}">Play Story</button><button>Add to Playlist</button></div></div>`).join("");
+    if(n==1)return `<div class="glass"><span class="soft">${src}</span><div class="ttl">${t}</div>${bar()}${times()}${ctl()}</div>${queue()}`;
+    if(n==2)return `<div><span class="soft">${src}</span><div class="ttl">${t}</div></div><div class="rule"><div class="big t0">${f(st.p)}</div>${bar()}${ctl()}</div>${queue()}`;
+    if(n==3)return `<div class="paper"><span class="soft">${src}</span><div class="ttl">${t}</div>${bar()}${times()}${ctl()}</div>${queue()}`;
+    if(n==4)return `<div class="grid"><div class="t wide"><span class="soft">${src}</span><div class="ttl">${t}</div>${bar()}${times()}<div class="row">${step("prev")}${play()}${step("next")}</div></div><button class="stat" data-a="speed"><span>${speeds[st.sp]}</span><em>speed</em></button><button class="stat" data-a="sleep"><span>off</span><em>sleep</em></button><button class="stat"><span>17m</span><em>in queue</em></button></div><div class="drawer">${queue()}</div>`;
+    if(n==5){const cur=Math.min(P.length-1,Math.floor(st.p/S[st.i][2]*P.length));return `<div><span class="soft">${src}</span><div class="ttl">${t}</div></div><div class="art">${P.map((s,k)=>`<p>${k==cur?`<mark>${s}</mark>`:s}</p>`).join("")}</div><p class="num soft">Next: ${S[(st.i+1)%3][0]}</p>`}
+    return `<div class="dial" style="--n:${st.i}">${S.map((s,k)=>`<button data-k="${k}" aria-current="${k==st.i}"><span>${s[1].split(" ").pop()}</span><span>${f(s[2])}</span></button>`).join("")}<i class="needle"></i></div><div><span class="soft">${src}</span><div class="ttl">${t}</div></div><div>${bar()}${times()}</div><div class="keys"><button data-a="speed">${speeds[st.sp]}</button>${step("prev")}${play()}${step("next")}<button data-a="sleep">zzz</button></div>${queue()}`;
+  }
+  const read=()=>`<div class="ttl">${S[st.i][0]}</div><span class="num soft">${S[st.i][1]} \u00b7 4 min read</span><div class="art">${P.map(s=>`<p>${s}</p>`).join("")}</div>`;
+  function draw(){
+    const dock=n==0?`<div class="dock"><div class="row"><span class="soft">${S[st.i][0].slice(0,30)}\u2026</span></div>${bar()}<div class="row">${step("prev")}${play()}${step("next")}<button data-a="speed">${speeds[st.sp]}</button><button data-a="sleep">sleep</button></div></div>`
+      :n==5?`<div class="dock">${bar()}${ctl()}</div>`:"";
+    el.innerHTML=`<div class="top"><b>EchoNews</b><div class="seg"><button data-v="listen" aria-pressed="${st.view=="listen"}">Listen</button><button data-v="read" aria-pressed="${st.view=="read"}">Read</button></div></div><div class="scr">${st.view=="listen"?listen():read()}</div>${dock}<button class="undo" data-a="undo" ${st.undo?"":"hidden"} style="${dock?"bottom:144px":""}">Undo jump, back to ${st.undo?f(st.undo[1]):""}</button>`;
+  }
+  const jump=(i,p)=>{st.undo=[st.i,st.p];st.i=i;st.p=p;draw()};
+  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const a=b.dataset.a;
+    if(b.dataset.v){st.view=b.dataset.v;draw()}else if(b.dataset.k){if(+b.dataset.k!=st.i)jump(+b.dataset.k,0);if(n==0){st.on=true;draw()}}
+    else if(a=="play"){st.on=!st.on;draw()}else if(a=="next"){if(st.i<2)jump(st.i+1,0)}else if(a=="prev"){jump(st.p>3?st.i:Math.max(0,st.i-1),0)}
+    else if(a=="speed"){st.sp=(st.sp+1)%4;draw()}else if(a=="undo"){[st.i,st.p]=st.undo;st.undo=null;draw()}};
+  let from=null;
+  el.oninput=e=>{if(from===null)from=st.p;st.p=+e.target.value;e.target.style.setProperty("--p",st.p/e.target.max*100+"%");const t=el.querySelector(".t0");if(t)t.textContent=f(st.p)};
+  el.onchange=()=>{if(from!==null){st.undo=[st.i,from];from=null;draw()}};
+  setInterval(()=>{if(!st.on||from!==null)return;st.p=(st.p+1)%S[st.i][2];const r=el.querySelector("input");if(n==5&&st.view=="listen"){draw();return}if(r){r.value=st.p;r.style.setProperty("--p",st.p/r.max*100+"%")}const t=el.querySelector(".t0");if(t)t.textContent=f(st.p);const u=el.querySelector(".t1");if(u)u.textContent="-"+f(S[st.i][2]-st.p)},1000);
+  draw();
 }
-function queue(){
-  $('q').innerHTML=S.map((s,k)=>`<button data-k="${k}" aria-current="${k===i}"><span>${s.t}</span><span class="num">${k===i?'Playing':k===i+1?'Ready':k<i?'Played':s.st}</span></button>`).join('');shape();draw();
-}
-function push(a){hist.push(a);if(hist.length>50)hist.shift();pill()}
-function pill(){
-  clearTimeout(hide);const h=hist[hist.length-1];$('undo').hidden=!h;if(!h)return;
-  $('undo').textContent='Undo jump, back to '+f(h.p);hide=setTimeout(()=>$('undo').hidden=true,8000);
-}
-function go(k){if(k<0||k>=S.length||k===i)return;push({i,p});i=k;p=0;queue()}
-$('pos').addEventListener('input',e=>{if(from===null)from=p;p=+e.target.value;draw()});
-$('pos').addEventListener('change',()=>{if(from!==null&&Math.abs(from-p)>1)push({i,p:from});from=null});
-$('undo').onclick=()=>{const h=hist.pop();if(h){i=h.i;p=h.p;queue()}pill()};
-$('q').onclick=e=>{const b=e.target.closest('button');if(b)go(+b.dataset.k)};
-$('play').onclick=()=>{on=!on;draw()};$('next').onclick=()=>go(i+1);
-$('prev').onclick=()=>{if(p>3){push({i,p});p=0;draw()}else go(i-1)};
-$('spd').onclick=()=>{sp=(sp+1)%spds.length;$('spd').textContent=(spds[sp]%1?spds[sp]:spds[sp]+'.0')+'x'};
-$('slp').onclick=()=>{sl=(sl+1)%slps.length;$('slp').textContent=slps[sl]};
-$('eng').onclick=()=>{en=(en+1)%engs.length;$('eng').textContent=engs[en]};
-$('dsp').onclick=()=>{const v=$('dsp').getAttribute('aria-pressed')!=='true';$('dsp').setAttribute('aria-pressed',v);$('dsp').innerHTML=v?'On <em>+6.5 dB</em>':'Off <em>original</em>'};
-setInterval(()=>{if(!on||from!==null)return;p+=spds[sp]/4;if(p>=S[i].d){if(i<S.length-1){i++;p=0;queue()}else{p=S[i].d;on=false}}draw()},250);
-function tab(v){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));document.querySelectorAll('#tabs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===v))}
-$('tabs').onclick=e=>{if(e.target.dataset.v)tab(e.target.dataset.v)};
-function art(web){
-  $('clean').setAttribute('aria-pressed',!web);$('full').setAttribute('aria-pressed',web);
-  $('art').innerHTML=web?'<div class="web"><div>We use cookies. Accept all?</div><b>Central bank holds rates as inflation cools</b><p>Policymakers signalled patience on Thursday.</p><div>Advertisement</div><p>Share this story</p></div>'
-  :'<div class="art"><h3>Central bank holds rates as inflation cools</h3><p>Policymakers signalled patience on Thursday, pointing to 3% price growth and a steady labour market.</p><p>"We can afford to wait," the governor said.</p><p>Markets had expected the decision. Analysts now see the first cut in the spring.</p></div>';
-}
-$('clean').onclick=()=>art(false);$('full').onclick=()=>art(true);
-$('imp').onclick=()=>$('msg').textContent='12 added, 3 already here, 1 invalid';
-$('exp').onclick=()=>$('msg').textContent='Saved 15 feeds to echonews.opml';
-function opt(b){
-  document.body.classList.toggle('b',b);$('optA').setAttribute('aria-pressed',!b);$('optB').setAttribute('aria-pressed',b);
-  if(b)on=false;draw();tab(b?'read':'listen');
-  $('why').textContent=b?'The app already has a playlist built, though it has not run on a phone yet. Choosing B means taking it out.':'Builds on the app already in the repository, and adds voice processing, OPML, Undo Jump and two more voices.';
-}
-$('optA').onclick=()=>opt(false);$('optB').onclick=()=>opt(true);
-const R=[[60,1.5],[89,1.5],[124,1.4],[158,1.2],[202,.9],[257,.5],[328,.2],[418,.1],[533,.2],[627,.6],[738,1.7],[867,3.4],[1020,5.2],[1199,6.3],[1410,6.5],[1949,6.5],[2695,6.5],[3436,6.5],[3726,6.1],[4040,4.6],[4381,2.1],[4750,.1],[5151,0],[8372,0],[16000,0]];
-const X=h=>Math.log(h/60)/Math.log(16000/60)*100,Y=d=>(8-d)/9*100;
-const L=R.map(([h,d])=>X(h).toFixed(1)+','+Y(d).toFixed(1)).join(' ');
-$('plot').innerHTML=`<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><rect x="${X(5000)}" y="0" width="${X(8000)-X(5000)}" height="100" fill="#4a1f16"/><path d="M0 ${Y(0)}H100M0 ${Y(6.5)}H100" stroke="#5c4620" vector-effect="non-scaling-stroke"/><polygon points="0,${Y(0)} ${L} 100,${Y(0)}" fill="#f59e0b55"/><polyline points="${L}" fill="none" stroke="#F59E0B" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>`
- +[[6.5,'+6.5'],[0,'0 dB']].map(([d,t])=>`<span class="y" style="top:${Y(d)}%">${t}</span>`).join('')+[[120,'120 Hz'],[1000,'1k'],[4000,'4k'],[8000,'8k']].map(([h,t])=>`<span class="x" style="left:${X(h)}%">${t}</span>`).join('')
- +`<span style="left:${X(6330)}%;top:8px;transform:translateX(-50%);color:#ffb9a3;white-space:nowrap">De-esser</span>`;
-$('cmp').innerHTML='<div>Feature<span>A</span><span>B</span></div>'+[['RSS, Atom and Google News feeds',1],['Clean reader with Full Web fallback',1],['Links resolved to the publisher',1],['OPML import and export',0],['Text cleaned for speech',0],['Three voices: System, Piper, VoiceStudio',0],['32-bit float voice processing',0],['Continuous playlist, next story prepared ahead',0],['Undo Jump, last 50 jumps',0],['Lock screen, 1.0x to 2.5x, sleep timer, headset pause',0]].map(([t,b])=>`<div>${t}<span class="y">Yes</span><span class="${b?'y':''}">${b?'Yes':'No'}</span></div>`).join('');
-art(false);queue();opt(false);
+const m=document.getElementById("m");
+m.innerHTML=C.map((c,n)=>`<article id="c${n}"><h2>${n}. ${c[0]}</h2><div class="phone c${n}"></div><div class="sw">${c[2].map(h=>`<span style="background:${h};color:${parseInt(h.slice(1,3),16)*.3+parseInt(h.slice(3,5),16)*.6+parseInt(h.slice(5),16)*.1>140?"#000":"#fff"}">${h}</span>`).join("")}</div><p><b>Fonts:</b> ${c[1]}</p><p><b>Shapes:</b> ${c[3]}</p><p>${c[4]}</p></article>`).join("");
+document.getElementById("nav").innerHTML=C.map((c,n)=>`<a href="#c${n}" aria-label="${c[0]}">${n}</a>`).join("");
+C.forEach((c,n)=>phone(m.querySelector(".c"+n),n));
 }
 </script>
 </body>
