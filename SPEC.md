@@ -59,8 +59,8 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 - **F6-AC3 (Built)** Screen changes are instant, with no transition.
 - **F6-AC4 (New)** Text contrast is at least 4.5:1, checked by a unit test. White on Emerald is 2.5:1 and fails, so text on Emerald uses `#04130D` (7.5:1).
 
-- **F6-AC5 (waiting)** Given the concepts in `VOTING_CARD.html`, When the user picks one or a mix, Then it is recorded here as `- [x]` and its fonts, colours and shapes replace the F6-AC2 tokens. No theme code before that.
-  - [ ] Selected concept: none yet.
+- **F6-AC5 (waiting)** Given the 10 dark themes in `VOTING_CARD.html`, When the user picks some, Then they are recorded here as `- [x]`, each is selectable in the app, and the choice persists. All themes are dark. No theme code before that.
+  - [ ] Selected themes: none yet.
 - **F6-AC6 (New)** Spacing uses 4, 8, 16, 24 and 32dp only. Today 6dp and 12dp appear.
 - **F6-AC7 (New)** Given a queue of two or more, Then stories can be reordered with a handle of at least 44dp.
 
