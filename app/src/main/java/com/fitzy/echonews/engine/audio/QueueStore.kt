@@ -32,7 +32,10 @@ class QueueStore(private val file: File) {
                         e.item.sourceUrl?.let { put("sourceUrl", it) }; e.detail?.let { put("detail", it) }
                     })
             }
-            file.writeText(arr.toString())
+            // Write beside, then rename: a kill mid-write must not wipe the queue.
+            val tmp = File(file.path + ".tmp")
+            tmp.writeText(arr.toString())
+            check(tmp.renameTo(file))
         }
     }
 }

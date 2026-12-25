@@ -26,6 +26,7 @@ Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_
 | Conditional GET | F1-AC6 | NOT STARTED |
 | Fonts, contrast test, diagnostics export | F6, NF2 | NOT STARTED |
 | Design concept and theme | F6 | waiting for the user's pick |
+| Review fixes: resolver feed cache expires, safer queue save, web views freed, no retry loop on a bad last part, custom feeds load together, chips announce selection | F7, F5 | builds; only the cache expiry has a new test; not run on a phone |
 | Phone checks: story gap, time to first audio, float speed control, resolver hit rate | F5-AC2, F4-AC6, F7-AC4 | NOT DONE |
 
 **Stop hook differs from the brief on purpose.** `./gradlew check --offline 2>&1 | head -50 || exit 2` returned 0 on a failing build when tested, because the pipeline reports `head`'s result.

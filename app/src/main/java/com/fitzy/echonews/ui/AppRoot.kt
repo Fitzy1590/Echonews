@@ -36,6 +36,8 @@ import com.fitzy.echonews.engine.news.FeedItem
 import com.fitzy.echonews.engine.news.customFeedUrl
 import com.fitzy.echonews.engine.news.mergeRefresh
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -67,7 +69,7 @@ fun AppRoot(app: EchoNewsApp) {
         val urls = if (cat == "Custom") custom else listOfNotNull(DefaultFeeds.all.firstOrNull { it.category == cat }?.url)
         loading[cat] = true; errors.remove(cat)
         scope.launch {
-            val results = withContext(Dispatchers.IO) { urls.map { app.aggregator.load(it) } }
+            val results = withContext(Dispatchers.IO) { urls.map { async { app.aggregator.load(it) } }.awaitAll() }
             items[cat] = mergeRefresh(items[cat], results)
             if (urls.isNotEmpty() && results.all { it.isFailure }) errors[cat] = "Could not load feed: ${results.first().exceptionOrNull()?.message}"
             loading[cat] = false

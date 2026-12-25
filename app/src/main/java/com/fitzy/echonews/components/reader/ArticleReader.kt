@@ -75,7 +75,7 @@ private fun CleanWebView(html: String) = AndroidView(factory = { ctx ->
         settings.javaScriptEnabled = false; settings.allowFileAccess = false; settings.allowContentAccess = false
         setBackgroundColor(Hud.palette.bg.toInt())
     }
-}, update = { v -> if (v.tag != html) { v.tag = html; v.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } }, modifier = Modifier.fillMaxSize())
+}, onRelease = { it.destroy() }, update = { v -> if (v.tag != html) { v.tag = html; v.loadDataWithBaseURL(null, html, "text/html", "utf-8", null) } }, modifier = Modifier.fillMaxSize())
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -88,4 +88,4 @@ private fun FullWebView(url: String) = AndroidView(factory = { ctx ->
                 "(function(){var s=document.createElement('style');s.textContent='${AdBlocker.HIDE_CSS}';document.head.appendChild(s)})()", null)
         }
     }
-}, update = { v -> if (v.tag != url) { v.tag = url; v.loadUrl(url) } }, modifier = Modifier.fillMaxSize())
+}, onRelease = { it.destroy() }, update = { v -> if (v.tag != url) { v.tag = url; v.loadUrl(url) } }, modifier = Modifier.fillMaxSize())

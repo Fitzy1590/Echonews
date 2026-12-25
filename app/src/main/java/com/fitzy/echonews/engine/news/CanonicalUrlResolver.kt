@@ -28,13 +28,18 @@ fun matchByTitle(googleTitle: String, candidates: List<FeedItem>): FeedItem? {
 
 /** Resolves a Google News item to the publisher's own article URL by finding it in the publisher's RSS (no token decoding). */
 class CanonicalUrlResolver(private val fetch: (String) -> String?) {
-    private val cache = HashMap<String, List<FeedItem>>()
+    var clock: () -> Long = System::currentTimeMillis // replaced in tests
+    // Shared by the reader and the player on IO threads; feeds gain stories, so entries expire.
+    private val cache = java.util.concurrent.ConcurrentHashMap<String, Pair<Long, List<FeedItem>>>()
 
     fun resolve(item: FeedItem): String? = runCatching {
         val home = item.sourceUrl?.takeIf { it.startsWith("https://") } ?: return null
-        val items = cache[home] ?: loadFeeds(home).also { if (it.isNotEmpty()) cache[home] = it }
+        val items = cache[home]?.takeIf { clock() - it.first < TTL_MS }?.second
+            ?: loadFeeds(home).also { if (it.isNotEmpty()) cache[home] = clock() to it }
         matchByTitle(cleanGoogleTitle(item.title, item.sourceName), items)?.link?.takeIf { it.startsWith("https://") }
     }.getOrNull()
+
+    private companion object { const val TTL_MS = 10 * 60_000L }
 
     private fun loadFeeds(home: String): List<FeedItem> {
         val page = fetch(home) ?: return emptyList()

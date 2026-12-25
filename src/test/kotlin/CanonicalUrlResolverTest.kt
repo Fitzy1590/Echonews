@@ -33,6 +33,16 @@ class CanonicalUrlResolverTest {
         val g = item("Chip maker unveils speech model - Pub", "https://news.google.com/rss/articles/CBM").copy(sourceName = "Pub", sourceUrl = "https://www.pub.example")
         assertEquals("https://pub.example/story-1", r.resolve(g))
     }
+    @Test fun refetchesStalePublisherFeed() {
+        var now = 0L; var xml = feedXml
+        val r = CanonicalUrlResolver { u -> if (u.endsWith("feed.xml")) xml else """<link rel="alternate" type="application/rss+xml" href="/feed.xml">""" }
+        r.clock = { now }
+        val g = item("Battery plant opens in the north", "https://news.google.com/rss/articles/CBM").copy(sourceUrl = "https://www.pub.example")
+        assertNull(r.resolve(g))
+        xml = feedXml.replace("Chip maker unveils speech model", "Battery plant opens in the north")
+        now += 11 * 60_000L
+        assertEquals("https://pub.example/story-1", r.resolve(g))
+    }
     @Test fun failuresReturnNull() { // F7-AC2
         val g = item("Chip maker unveils speech model - Pub").copy(sourceName = "Pub", sourceUrl = "https://www.pub.example")
         assertNull(CanonicalUrlResolver { null }.resolve(g))

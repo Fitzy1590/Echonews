@@ -117,8 +117,10 @@ class PlaylistController(
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM && sleepAtEnd) clearSleep()
             }
             override fun onPlayerError(error: PlaybackException) {
-                _events.tryEmit(PlayerEvent("Playback error; skipping to the next part"))
-                player.prepare(); if (player.hasNextMediaItem()) player.seekToNextMediaItem()
+                // Re-preparing a bad last part would fail again forever, so only continue when there is a next one.
+                val more = player.hasNextMediaItem()
+                _events.tryEmit(PlayerEvent(if (more) "Playback error; skipping to the next part" else "Playback error"))
+                if (more) { player.seekToNextMediaItem(); player.prepare() }
             }
         })
         scope.launch { while (true) { delay(500); tick() } }
