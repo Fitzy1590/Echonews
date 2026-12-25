@@ -38,7 +38,8 @@ private fun age(ms: Long?): String {
 fun HomeScreen(
     category: String, onCategory: (String) -> Unit, items: List<FeedItem>?, loading: Boolean, error: String?,
     customFeeds: List<String>, onRefresh: () -> Unit, onAddFeed: (String) -> Boolean, onRemoveFeed: (String) -> Unit,
-    onOpen: (FeedItem) -> Unit, onPlay: (FeedItem) -> Unit, onAdd: (FeedItem) -> Unit, modifier: Modifier = Modifier,
+    onOpen: (FeedItem) -> Unit, onPlay: (FeedItem) -> Unit, onAdd: (FeedItem) -> Unit,
+    onImport: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier,
 ) {
     var dialog by remember { mutableStateOf(false) }
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -47,7 +48,9 @@ fun HomeScreen(
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Refresh", onRefresh)
-            if (category == "Custom") HudButton("Add feed", { dialog = true })
+            if (category == "Custom") {
+                HudButton("Add feed", { dialog = true }); HudButton("Import", onImport); HudButton("Export", onExport)
+            }
             Box(Modifier.weight(1f))
             if (loading) Text("loading…", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
         }

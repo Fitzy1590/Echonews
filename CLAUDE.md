@@ -17,7 +17,7 @@ Plan with Opus (`--model opusplan`), code with Sonnet, sub-agents on Haiku (set 
 `news-engine`, `text-sanitizer`, `media-queue`, `audio-dsp`, `ui-hud`
 
 ## Code location
-Now: `src/` and `app/src/main/kotlin/`. After Phase 2 step 1: `app/src/main/java/com/fitzy/echonews/`.
+Code: `app/src/main/java/com/fitzy/echonews/`. Tests: `src/test/`.
 
 ## Never
 - Read or write `.env*`, `*.jks`, `*.p12`, secrets or `.github/workflows/**`.

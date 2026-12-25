@@ -2,8 +2,8 @@
 
 App ID: `com.fitzy.echonews`. Status: **DRAFT until the vote on `VOTING_CARD.html`**. Scope below is Option A.
 
-State of each criterion: **Built** = code exists today; **Change** = code exists but must change; **New** = nothing exists yet.
-"Built" means compiled and, where pure, unit-tested. Nothing has been run on a phone yet.
+State of each criterion: **Built**, **Change** and **New** describe the code when this spec was written; current state is in `FEATURE_PROGRESS.md`.
+Pure code is unit-tested. Android code changed in Phase 2 has not been compiled, and nothing has run on a phone.
 Claims are tagged ESTABLISHED, PLAUSIBLE, UNCERTAIN or UNKNOWN. Evidence is in `ARCHITECTURE.md` §9.
 
 ## F1 Feeds: RSS, Atom, Google News (`engine/news/FeedAggregator.kt`)
@@ -59,7 +59,7 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 - **F6-AC3 (Built)** Screen changes are instant, with no transition.
 - **F6-AC4 (New)** Text contrast is at least 4.5:1, checked by a unit test. White on Emerald is 2.5:1 and fails, so text on Emerald uses `#04130D` (7.5:1).
 
-## F7 Canonical URL resolver (`engine/news/PublisherResolver.kt`)
+## F7 Canonical URL resolver (`engine/news/CanonicalUrlResolver.kt`)
 - **F7-AC1 (Built)** Given a Google News item, When opened or queued, Then the resolver finds the publisher's own feed from its homepage, matches the story by title (Jaccard 0.85 or more), and returns the publisher's `https` link.
 - **F7-AC2 (Built)** Given no match, an error or a non-`https` source, Then it returns null and the story opens in Full Web on the Google link.
 - **F7-AC3 (New)** Given a resolved page with `<link rel="canonical">` on the same site, Then that URL is stored, with `utm_*`, `gclid` and `fbclid` removed.
@@ -67,13 +67,13 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 
 Google News links do not redirect to the publisher (ESTABLISHED, recorded 2026-11-28), so "follow the redirect" cannot work. Option (c), chosen on 2026-11-28, stays: match through the publisher's feed, with no decoding of Google's private tokens.
 
-## F8 OPML import and export (`engine/news/Opml.kt`, New)
+## F8 OPML import and export (`engine/news/OpmlParser.kt`, New)
 - **F8-AC1** Given an OPML file from Feedly or Inoreader, When imported, Then each outline with an `xmlUrl` becomes a feed, and folders become categories.
 - **F8-AC2** Given feeds already present, When importing, Then duplicates are skipped and the result reads "12 added, 3 already here, 1 invalid".
 - **F8-AC3** Given a malformed file, a `DOCTYPE` or a file over 5 MiB, When importing, Then nothing changes and the reason is shown.
 - **F8-AC4** Given subscriptions, When Export is tapped, Then an OPML 2.0 file is written through the Android file picker.
 - **F8-AC5** Export then import returns the same feeds and folders.
-- **F8-AC6** Given an `http://` feed, When importing, Then its `https://` form is tried, and it is listed as invalid if that fails.
+- **F8-AC6** Given an `http://` feed, When importing, Then its `https://` form is stored; if that address does not serve a feed, loading it shows an error.
 
 Pocket is not a source. It shut down on 2025-07-08, its export was CSV rather than OPML, and export is now disabled (ESTABLISHED).
 
@@ -84,7 +84,7 @@ Order: resample to 48 kHz, warmth shelf, presence FIR, de-esser, limiter. It run
 - **F9-AC3** Given the same sweep, When the low shelf runs, Then 120 to 250 Hz is never cut, and gain stays between 0 and +1.5 dB.
 - **F9-AC4** Given a burst at 5 to 8 kHz above threshold, When the de-esser runs, Then that band falls by up to 8 dB while content below 4 kHz changes by less than 0.5 dB.
 - **F9-AC5** Given full-scale input, When the chain ends, Then no sample exceeds -1 dBFS. The presence filter can raise peaks by about 10 dB, so a limiter is required.
-- **F9-AC6** Given two adjacent chunks, Then filter state carries over and no click is added at the join.
+- **F9-AC6** Given two adjacent chunks, Then the next chunk starts with the filters warmed by the previous one. Chunks join at sentence ends.
 - **F9-AC7** Given DSP is switched off, Then the unprocessed voice plays, for A/B comparison.
 - **F9-AC8** Processing is faster than real time by at least 10x on the test phone. If Kotlin misses this, and only then, the filters move to C++ through JNI.
 

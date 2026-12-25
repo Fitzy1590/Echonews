@@ -11,7 +11,9 @@ import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import com.fitzy.echonews.engine.audio.dsp.Wav
 import com.fitzy.echonews.components.reader.ArticleLoader
 import com.fitzy.echonews.components.reader.Loaded
 import com.fitzy.echonews.engine.news.FeedItem
@@ -21,6 +23,7 @@ import com.fitzy.echonews.engine.queue.StoryQueue
 import com.fitzy.echonews.engine.text.ArticleSanitizer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -28,8 +31,11 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class PlayerEvent(val message: String, val openWeb: FeedItem? = null)
+/** Drives the Undo Jump pill; [serial] makes every jump a new offer. */
+data class UndoOffer(val jump: Jump, val serial: Int)
 
 /**
  * Owns the ExoPlayer and the story queue. All calls must be made on the main thread
@@ -46,7 +52,9 @@ class PlaylistController(
     private val prefs: android.content.SharedPreferences,
     private val serviceClass: Class<*>,
 ) {
-    val player: ExoPlayer = ExoPlayer.Builder(context)
+    // Float output switches off Media3's own speed processing, so speed goes through AudioTrack (ARCHITECTURE §5).
+    val player: ExoPlayer = ExoPlayer.Builder(context, DefaultRenderersFactory(context)
+        .setEnableAudioFloatOutput(true).setEnableAudioTrackPlaybackParams(true))
         .setAudioAttributes(AudioAttributes.Builder().setUsage(C.USAGE_MEDIA).setContentType(C.AUDIO_CONTENT_TYPE_SPEECH).build(), true)
         .setHandleAudioBecomingNoisy(true)
         .setWakeMode(C.WAKE_MODE_LOCAL)
@@ -56,6 +64,13 @@ class PlaylistController(
         if (it.state == EntryState.PREPARING || it.state == EntryState.READY) it.copy(state = EntryState.QUEUED) else it
     })
     private val chunkCounts = HashMap<String, Int>()
+    private val chunkMs = HashMap<String, List<Long>>()
+    private val history = JumpHistory()
+    private var jumpSerial = 0
+    private var resume: Jump? = prefs.getString("resume_id", null)?.let { Jump(it, prefs.getLong("resume_ms", 0)) }
+    private var savedMs = -1L
+    private val _undo = MutableStateFlow<UndoOffer?>(null)
+    val undo: StateFlow<UndoOffer?> = _undo
     private var pendingPlayId: String? = null
     private var awaitingNext = false
     private var kicking = false
@@ -108,6 +123,7 @@ class PlaylistController(
             }
         })
         scope.launch { while (true) { delay(500); tick() } }
+        if (resume?.let { queue.get(it.storyId)?.state } == EntryState.QUEUED) kick() else resume = null
     }
 
     // ---- queue API ----
@@ -134,10 +150,11 @@ class PlaylistController(
     fun remove(id: String) {
         val from = firstIndexOf(id); val n = chunkCounts.remove(id) ?: 0
         if (from >= 0 && n > 0) player.removeMediaItems(from, from + n)
+        chunkMs.remove(id); if (resume?.storyId == id) resume = null
         queue.remove(id); tts.purge(id); if (pendingPlayId == id) pendingPlayId = null
         publish()
     }
-    fun clear() { player.clearMediaItems(); chunkCounts.clear(); queue.clear(); tts.purgeAll(); pendingPlayId = null; _nowPlaying.value = null; publish() }
+    fun clear() { player.clearMediaItems(); chunkCounts.clear(); chunkMs.clear(); history.clear(); _undo.value = null; resume = null; queue.clear(); tts.purgeAll(); pendingPlayId = null; _nowPlaying.value = null; publish() }
     fun retry(id: String) { queue.setState(id, EntryState.QUEUED); publish(); kick() }
 
     fun hasNextStory(): Boolean = storyNeighbor(+1) != null
@@ -145,8 +162,36 @@ class PlaylistController(
     fun previousStory() {
         val cur = _nowPlaying.value
         val i = cur?.let { firstIndexOf(it) } ?: -1
-        if (cur != null && (player.currentMediaItemIndex > i || player.currentPosition > 3000)) { player.seekTo(i, 0); return }
+        if (cur != null && (player.currentMediaItemIndex > i || player.currentPosition > 3000)) { remember(); player.seekTo(i, 0); return }
         storyNeighbor(-1)?.let { startEntry(it, play = player.playWhenReady) }
+    }
+
+    // ---- timeline / undo ----
+    /** Jumps within the current story; [fraction] is of the whole story, not of one chunk. */
+    fun seekFraction(fraction: Float) {
+        val id = _nowPlaying.value ?: return
+        val line = StoryTimeline(chunkMs[id] ?: return)
+        remember(); seekStory(id, (fraction * line.totalMs).toLong())
+    }
+    fun undoJump() {
+        val j = history.pop { firstIndexOf(it) >= 0 } ?: return
+        seekStory(j.storyId, j.positionMs)
+        _undo.value = history.peek { firstIndexOf(it) >= 0 }?.let { UndoOffer(it, ++jumpSerial) }
+    }
+    private fun seekStory(id: String, ms: Long) {
+        val (chunk, offset) = StoryTimeline(chunkMs[id] ?: return).locate(ms)
+        val first = firstIndexOf(id); if (first < 0) return
+        player.seekTo(first + chunk, offset); if (player.playbackState == Player.STATE_IDLE) player.prepare()
+    }
+    private fun positionMs(id: String): Long? = chunkMs[id]?.let {
+        val part = player.currentMediaItem?.takeIf { m -> m.mediaId.substringBefore('#') == id }?.mediaId?.substringAfter('#')?.toIntOrNull() ?: return null
+        StoryTimeline(it).positionOf(part, player.currentPosition)
+    }
+    private fun remember() {
+        val id = _nowPlaying.value ?: return
+        val jump = Jump(id, positionMs(id) ?: return)
+        if (jump.positionMs == 0L && !player.playWhenReady) return // nothing was being heard
+        history.push(jump); _undo.value = UndoOffer(jump, ++jumpSerial)
     }
 
     // ---- speed / sleep ----
@@ -179,8 +224,10 @@ class PlaylistController(
         val last = player.currentMediaItem?.mediaId == "$id#${(chunkCounts[id] ?: 1) - 1}"
         player.pauseAtEndOfMediaItems = sleepAtEnd && last
     }
-    private fun startEntry(id: String, play: Boolean = true) {
+    private fun startEntry(id: String, play: Boolean = true, jump: Boolean = true) {
         val idx = firstIndexOf(id); if (idx < 0) return
+        resume = null
+        if (jump && _nowPlaying.value != id) remember()
         player.seekTo(idx, 0); if (player.playbackState == Player.STATE_IDLE) player.prepare()
         if (play) { ensureService(); player.play() }
         pendingPlayId = null; awaitingNext = false
@@ -189,9 +236,13 @@ class PlaylistController(
         val id = _nowPlaying.value; val n = id?.let { chunkCounts[it] } ?: 0
         if (id == null || n == 0) { _progress.value = 0f; _part.value = ""; return }
         val part = player.currentMediaItem?.mediaId?.substringAfter('#')?.toIntOrNull() ?: 0
-        val dur = player.duration.takeIf { it > 0 } ?: 1L
-        _progress.value = ((part + player.currentPosition.toFloat() / dur) / n).coerceIn(0f, 1f)
         _part.value = "${part + 1}/$n"
+        val pos = positionMs(id) ?: return
+        val total = chunkMs[id]?.sum()?.takeIf { it > 0 } ?: return
+        _progress.value = (pos.toFloat() / total).coerceIn(0f, 1f)
+        if (resume == null && (kotlin.math.abs(pos - savedMs) >= 5000 || !player.isPlaying && pos != savedMs)) {
+            savedMs = pos; prefs.edit().putString("resume_id", id).putLong("resume_ms", pos).apply()
+        }
     }
 
     private fun kick() {
@@ -200,7 +251,7 @@ class PlaylistController(
         scope.launch {
             try {
                 while (true) {
-                    val pending = pendingPlayId?.let { queue.get(it) }?.takeIf { it.state == EntryState.QUEUED }
+                    val pending = (pendingPlayId ?: resume?.storyId)?.let { queue.get(it) }?.takeIf { it.state == EntryState.QUEUED }
                     val base = queue.indexOf(_nowPlaying.value ?: "").let { if (it >= 0) it else queue.firstUnplayedIndex() }
                     val next = pending ?: queue.nextToPrepare(base, LOOKAHEAD) ?: break
                     prepare(next)
@@ -218,32 +269,48 @@ class PlaylistController(
                     val a = l.article
                     val speech = ArticleSanitizer.normalizeSpeech(a.title.trimEnd('.') + ".\n" + a.text)
                     val files = tts.synthesizeStory(e.id, speech)
+                    val durations = withContext(Dispatchers.IO) { files.map { runCatching { Wav.durationMs(it) }.getOrDefault(0L) } }
                     if (queue.indexOf(e.id) < 0) { tts.purge(e.id); return } // removed while preparing
                     val items = files.mapIndexed { i, f ->
                         MediaItem.Builder().setMediaId("${e.id}#$i").setUri(Uri.fromFile(f))
                             .setMediaMetadata(MediaMetadata.Builder().setTitle(a.title).setArtist(e.item.sourceName).build()).build()
                     }
                     val at = queue.entries.takeWhile { it.id != e.id }.sumOf { chunkCounts[it.id] ?: 0 }
-                    player.addMediaItems(at, items); chunkCounts[e.id] = items.size
+                    player.addMediaItems(at, items); chunkCounts[e.id] = items.size; chunkMs[e.id] = durations
                     if (player.playbackState == Player.STATE_IDLE) player.prepare()
                     setState(e.id, EntryState.READY)
+                    val back = resume?.takeIf { it.storyId == e.id } // position saved before the app closed
                     if (pendingPlayId == e.id) startEntry(e.id)
-                    else if (awaitingNext && player.playbackState == Player.STATE_ENDED) startEntry(e.id)
+                    else if (awaitingNext && player.playbackState == Player.STATE_ENDED) startEntry(e.id, jump = false)
+                    if (back != null) { seekStory(e.id, back.positionMs); resume = null }
+                    trimCache()
                 }
             }
         } catch (c: CancellationException) { throw c
         } catch (t: Throwable) {
             setState(e.id, EntryState.FAILED, t.message ?: "Failed")
+            if (resume?.storyId == e.id) resume = null
             _events.tryEmit(PlayerEvent("Could not prepare \"${e.item.title.take(40)}\": ${t.message}"))
             if (pendingPlayId == e.id) pendingPlayId = null
         }
     }
 
+    /** Over the cap, drop the audio of played stories, oldest first; never the current one. */
+    private fun trimCache() {
+        val played = queue.entries.filter { it.state == EntryState.PLAYED && it.id != _nowPlaying.value }.map { it.id }
+        for (id in tts.overCap(played)) {
+            val from = firstIndexOf(id); val n = chunkCounts.remove(id) ?: 0
+            if (from >= 0 && n > 0) player.removeMediaItems(from, from + n)
+            chunkMs.remove(id); tts.purge(id)
+        }
+    }
+
     private fun announceSkip(e: QueueEntry, reason: String) {
+        if (resume?.storyId == e.id) resume = null
         val user = pendingPlayId == e.id
         if (user) pendingPlayId = null
         _events.tryEmit(PlayerEvent(if (user) "Opening in Full Web: $reason" else "Skipped \"${e.item.title.take(40)}\": $reason", if (user) e.item else null))
     }
 
-    companion object { const val LOOKAHEAD = 2; const val MIN_SPEED = 1.0f; const val MAX_SPEED = 2.5f }
+    companion object { const val LOOKAHEAD = 1; const val MIN_SPEED = 1.0f; const val MAX_SPEED = 2.5f }
 }

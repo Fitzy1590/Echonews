@@ -1,6 +1,5 @@
 ---
 paths:
-  - "src/engine/text/**"
   - "app/src/main/java/com/fitzy/echonews/engine/text/**"
 ---
 # Text Sanitizer Rules (SPEC F3)

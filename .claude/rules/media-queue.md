@@ -1,7 +1,5 @@
 ---
 paths:
-  - "src/engine/audio/**"
-  - "src/engine/queue/**"
   - "app/src/main/java/com/fitzy/echonews/engine/audio/**"
   - "app/src/main/java/com/fitzy/echonews/engine/queue/**"
 ---

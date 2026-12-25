@@ -28,24 +28,25 @@ FeedAggregator ─► FeedItem ─► PublisherResolver (Google News items only)
 ```
 
 ## 2. Modules
-Target root: `app/src/main/java/com/fitzy/echonews/`. Today the code sits in `src/` under packages `engine.*`, `components.*` and `com.echonews`. The move is Phase 2 step 1, with no behaviour change.
+Target root: `app/src/main/java/com/fitzy/echonews/`. Tests stay in `src/test/`.
 
 | Target path | Role | Android-free |
 |---|---|---|
 | `engine/news/FeedAggregator.kt` | fetch, parse, dedupe | yes |
-| `engine/news/PublisherResolver.kt` | canonical URL | yes |
+| `engine/news/CanonicalUrlResolver.kt` | canonical URL | yes |
 | `engine/news/ArticleExtractor.kt` | readable content or fallback reason | yes |
-| `engine/news/Opml.kt` | OPML read and write | yes |
+| `engine/news/OpmlParser.kt` | OPML read and write | yes |
 | `engine/text/` | sanitizer, chunker | yes |
 | `engine/queue/StoryQueue.kt` | queue rules | yes |
 | `engine/audio/dsp/` | filters, WAV read and write | yes |
 | `engine/audio/JumpHistory.kt` | undo stack | yes |
-| `engine/audio/TTSEngine.kt`, `TTSProvider.kt` | engines, order, cache | no |
+| `engine/audio/TTSEngine.kt`, `TtsProviders.kt` | cache, DSP call, engine order, VoiceStudio | yes |
+| `engine/audio/SystemTtsProvider.kt` | phone voice | no |
 | `engine/audio/PlaylistController.kt` | queue to player | no |
 | `components/reader/ArticleReader.kt` | clean view, WebView | no |
 | `ui/` | HUD and tokens | no |
 
-Android-free files stay in a plain JVM Gradle module that points at the same folders, so their tests run without an Android SDK.
+The app module compiles every file. A plain JVM module at the root compiles only the Android-free ones, so their tests need no Android SDK.
 
 ## 3. Input schemas
 **RSS 2.0** (`rss/channel/item`): `title`, `link`, `guid` (falls back to `link`), `pubDate` (RFC 1123), `source` and `source@url`, `description` as text.

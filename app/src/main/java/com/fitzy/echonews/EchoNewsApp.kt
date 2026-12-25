@@ -2,7 +2,9 @@ package com.fitzy.echonews
 
 import android.app.Application
 import com.fitzy.echonews.components.reader.ArticleLoader
+import com.fitzy.echonews.engine.audio.FallbackTtsProvider
 import com.fitzy.echonews.engine.audio.PlaylistController
+import com.fitzy.echonews.engine.audio.VoiceStudioProvider
 import com.fitzy.echonews.engine.audio.QueueStore
 import com.fitzy.echonews.engine.audio.SystemTtsProvider
 import com.fitzy.echonews.engine.audio.TTSEngine
@@ -18,8 +20,13 @@ class EchoNewsApp : Application() {
     val aggregator by lazy { FeedAggregator { http.get(it) } }
     val loader by lazy { ArticleLoader { http.get(it) } }
     val prefs by lazy { getSharedPreferences("echonews", MODE_PRIVATE) }
+    /** VoiceStudio first when an address is saved, then the phone's own voice (F4-AC5). */
+    private fun voices(): FallbackTtsProvider {
+        val system = SystemTtsProvider(this)
+        return FallbackTtsProvider { listOfNotNull(prefs.getString("voice_url", null)?.let { VoiceStudioProvider(it) }, system) }
+    }
     val controller by lazy {
-        PlaylistController(this, scope, TTSEngine(SystemTtsProvider(this), File(cacheDir, "tts")), loader,
+        PlaylistController(this, scope, TTSEngine(voices(), File(cacheDir, "tts"), { prefs.getBoolean("clarity", true) }), loader,
             QueueStore(File(filesDir, "queue.json")), prefs, PlaybackService::class.java)
     }
 }

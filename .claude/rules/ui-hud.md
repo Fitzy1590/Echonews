@@ -1,7 +1,5 @@
 ---
 paths:
-  - "src/components/ui/**"
-  - "src/components/reader/**"
   - "app/src/main/java/com/fitzy/echonews/ui/**"
   - "app/src/main/java/com/fitzy/echonews/components/reader/**"
 ---

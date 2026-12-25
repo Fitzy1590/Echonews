@@ -1,6 +1,12 @@
 package com.fitzy.echonews.ui
 
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.fitzy.echonews.engine.news.OpmlFeed
+import com.fitzy.echonews.engine.news.OpmlParser
+import com.fitzy.echonews.engine.news.readCapped
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -64,6 +70,34 @@ fun AppRoot(app: EchoNewsApp) {
         }
     }
 
+    val context = LocalContext.current
+    fun saveCustom(urls: List<String>) { custom = urls; app.prefs.edit().putString("custom_feeds", JSONArray(urls).toString()).apply() }
+    val importOpml = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val result = withContext(Dispatchers.IO) {
+                runCatching {
+                    val bytes = context.contentResolver.openInputStream(uri)!!.use { readCapped(it, 5L * 1024 * 1024) }
+                    OpmlParser.parse(bytes.decodeToString())
+                }
+            }
+            result.onSuccess { r ->
+                val new = r.feeds.map { it.url }.filterNot { it in custom }
+                saveCustom(custom + new); items.remove("Custom"); load("Custom")
+                banner = "${new.size} added, ${r.feeds.size - new.size} already here, ${r.invalid} invalid"
+            }.onFailure { banner = "Import failed: ${it.message}" }
+        }
+    }
+    val exportOpml = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/xml")) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching { context.contentResolver.openOutputStream(uri, "wt")!!.use { it.write(OpmlParser.write(custom.map { u -> OpmlFeed(u, u) }).toByteArray()) } }.isSuccess
+            }
+            banner = if (ok) "Saved ${custom.size} feeds" else "Export failed"
+        }
+    }
+
     LaunchedEffect(category) { if (items[category] == null) load(category) }
     LaunchedEffect(Unit) {
         c.events.collect { ev -> banner = ev.message; ev.openWeb?.let { route = Route.Reader(it, true) } }
@@ -81,8 +115,9 @@ fun AppRoot(app: EchoNewsApp) {
                         custom = (custom + u).distinct(); app.prefs.edit().putString("custom_feeds", JSONArray(custom).toString()).apply(); items.remove("Custom"); load("Custom"); true
                     } ?: false },
                     onRemoveFeed = { u -> custom = custom - u; app.prefs.edit().putString("custom_feeds", JSONArray(custom).toString()).apply(); load("Custom") },
-                    onOpen = { route = Route.Reader(it, false) }, onPlay = { c.playNow(it) }, onAdd = { c.enqueue(it); banner = "Added to playlist" })
-                Route.Queue -> QueueScreen(c, onOpenWeb = { route = Route.Reader(it, true) }, onBack = { route = Route.Home })
+                    onOpen = { route = Route.Reader(it, false) }, onPlay = { c.playNow(it) }, onAdd = { c.enqueue(it); banner = "Added to playlist" },
+                    onImport = { importOpml.launch(arrayOf("*/*")) }, onExport = { exportOpml.launch("echonews.opml") })
+                Route.Queue -> QueueScreen(c, app.prefs, onOpenWeb = { route = Route.Reader(it, true) }, onBack = { route = Route.Home })
                 is Route.Reader -> ArticleReader(r.item, r.web, app.loader, onPlay = { c.playNow(r.item) },
                     onAdd = { c.enqueue(r.item); banner = "Added to playlist" }, onBack = { route = Route.Home })
             }

@@ -13,6 +13,7 @@ class JumpHistory(private val limit: Int = 50) {
         while (stack.isNotEmpty()) { val j = stack.removeLast(); if (exists(j.storyId)) return j }
         return null
     }
+    fun peek(exists: (String) -> Boolean): Jump? = stack.lastOrNull { exists(it.storyId) }
     fun clear() = stack.clear()
 }
 

@@ -13,8 +13,15 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Text
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,15 +52,25 @@ fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier
     val now = entries.firstOrNull { it.id == nowId }
     val pending = entries.count { it.state.name == "QUEUED" || it.state.name == "PREPARING" || it.state.name == "READY" }
 
+    val undo by c.undo.collectAsStateWithLifecycle()
+    var showUndo by remember { mutableStateOf(false) }
+    LaunchedEffect(undo?.serial) { showUndo = undo != null; delay(8000); showUndo = false }
+
     Column(modifier.fillMaxWidth().background(Hud.Panel).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        undo?.takeIf { showUndo }?.let { u ->
+            val s = u.jump.positionMs / 1000
+            HudChip("Undo jump, back to %d:%02d".format(s / 60, s % 60), true, { c.undoJump() }, Hud.Cyan)
+        }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(now?.item?.title ?: "Nothing playing", color = if (now != null) Hud.Cyan else Hud.Muted, fontFamily = Hud.Ui, fontSize = 13.sp,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Text(part, color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp)
         }
-        Box(Modifier.fillMaxWidth().height(6.dp).clip(CircleShape).background(Hud.Line)) {
-            Box(Modifier.fillMaxWidth(progress).height(6.dp).background(Hud.Amber))
-        }
+        var drag by remember { mutableStateOf<Float?>(null) }
+        Slider(value = drag ?: progress, onValueChange = { drag = it }, enabled = now != null,
+            onValueChangeFinished = { drag?.let { c.seekFraction(it) }; drag = null },
+            colors = SliderDefaults.colors(thumbColor = Hud.Amber, activeTrackColor = Hud.Amber, inactiveTrackColor = Hud.Line),
+            modifier = Modifier.semantics { contentDescription = "Position in story" })
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             GlyphButton("Previous story", false, { c.previousStory() }) { stepGlyph(it, forward = false) }
             Box(
