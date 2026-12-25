@@ -2,6 +2,7 @@ package com.fitzy.echonews
 
 import android.app.Application
 import com.fitzy.echonews.components.reader.ArticleLoader
+import com.fitzy.echonews.components.reader.WebViewResolver
 import com.fitzy.echonews.engine.audio.FallbackTtsProvider
 import com.fitzy.echonews.engine.audio.PlaylistController
 import com.fitzy.echonews.engine.audio.VoiceStudioProvider
@@ -20,7 +21,7 @@ class EchoNewsApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     val http by lazy { Http() }
     val aggregator by lazy { FeedAggregator { http.get(it) } }
-    val loader by lazy { ArticleLoader { http.get(it) } }
+    val loader by lazy { ArticleLoader({ http.get(it) }, WebViewResolver(this)::render) }
     val prefs by lazy { getSharedPreferences("echonews", MODE_PRIVATE) }
     override fun onCreate() { super.onCreate(); Hud.palette = Palettes.byId(prefs.getString("theme", null)) }
     /** VoiceStudio first when an address is saved, then the phone's own voice (F4-AC5). */

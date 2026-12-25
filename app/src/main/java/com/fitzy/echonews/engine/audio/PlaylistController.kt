@@ -61,7 +61,7 @@ class PlaylistController(
         .build()
 
     private val queue = StoryQueue(store.load().map {
-        if (it.state == EntryState.PREPARING || it.state == EntryState.READY) it.copy(state = EntryState.QUEUED) else it
+        if (it.state == EntryState.PREPARING || it.state == EntryState.READY || it.state == EntryState.NEEDS_WEB) it.copy(state = EntryState.QUEUED) else it
     })
     private val chunkCounts = HashMap<String, Int>()
     private val chunkMs = HashMap<String, List<Long>>()
@@ -131,8 +131,8 @@ class PlaylistController(
 
     /** 1-click Play Story: queue the story (if needed) and start it as soon as its audio is ready. */
     fun playNow(item: FeedItem) {
-        val e = enqueue(item)
-        if (e.state == EntryState.NEEDS_WEB) { _events.tryEmit(PlayerEvent("This story needs Full Web: ${e.detail ?: "no clean text"}", e.item)); return }
+        var e = enqueue(item)
+        if (e.state == EntryState.NEEDS_WEB) { retry(e.id); e = queue.get(e.id) ?: return } // tapping Play tries again
         ensureService()
         pendingPlayId = e.id
         if (e.state == EntryState.READY || e.state == EntryState.PLAYED && firstIndexOf(e.id) >= 0) startEntry(e.id) else kick()

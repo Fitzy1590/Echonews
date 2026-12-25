@@ -20,7 +20,7 @@ sourceSets {
         kotlin.setSrcDirs(listOf("app/src/main/java"))
         val base = "com/fitzy/echonews/engine"
         kotlin.include("$base/news/**", "$base/text/**", "$base/queue/**", "$base/audio/dsp/**", "$base/audio/JumpHistory.kt",
-            "$base/audio/TtsProviders.kt", "$base/audio/TTSEngine.kt", "com/fitzy/echonews/ui/Palettes.kt")
+            "$base/audio/TtsProviders.kt", "$base/audio/TTSEngine.kt", "com/fitzy/echonews/components/reader/ArticleLoader.kt", "com/fitzy/echonews/ui/Palettes.kt")
     }
     test { kotlin.setSrcDirs(listOf("src/test/kotlin")); resources.setSrcDirs(listOf("src/test/resources")) }
 }

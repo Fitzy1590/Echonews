@@ -1,9 +1,7 @@
 package com.fitzy.echonews.components.reader
 
 import android.annotation.SuppressLint
-import android.webkit.WebResourceRequest
 import android.webkit.WebView
-import android.webkit.WebViewClient
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -25,14 +23,15 @@ import com.fitzy.echonews.ui.Hud
 import com.fitzy.echonews.ui.HudButton
 import com.fitzy.echonews.ui.HudChip
 import com.fitzy.echonews.engine.news.FeedItem
+import com.fitzy.echonews.engine.news.AdBlocker
 
 private fun css(argb: Long) = "#%06X".format(argb and 0xFFFFFF)
 
 private fun page(body: String) = """<!doctype html><html><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https:; style-src 'unsafe-inline'">
 <style>body{background:${css(Hud.palette.bg)};color:${css(Hud.palette.fg)};font-family:Merriweather,Georgia,serif;line-height:1.75;font-size:17px;margin:0;padding:16px}
-h1{font-size:1.4em;line-height:1.3}</style></head><body>$body</body></html>"""
+h1{font-size:1.4em;line-height:1.3}img{display:block;width:100%;height:auto;border-radius:8px;margin:16px 0}</style></head><body>$body</body></html>"""
 
 /** Clean Reader (JS disabled, text-only HTML) with a one-tap Full Web toggle (SPEC F2). */
 @Composable
@@ -50,7 +49,7 @@ fun ArticleReader(
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Back", onBack)
             HudChip("Clean", !showWeb, { if (fallback == null) web = false }, Hud.Emerald)
-            HudChip("Full Web", showWeb, { web = true }, Hud.Emerald)
+            HudChip("Web", showWeb, { web = true }, Hud.Emerald)
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Play Story", onPlay, primary = true)
@@ -84,8 +83,9 @@ private fun FullWebView(url: String) = AndroidView(factory = { ctx ->
     WebView(ctx).apply {
         settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.allowFileAccess = false
         setBackgroundColor(Hud.palette.bg.toInt())
-        webViewClient = object : WebViewClient() {
-            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest) = request.url.scheme != "https"
+        webViewClient = object : AdBlockingClient() {
+            override fun onPageFinished(view: WebView, url: String) = view.evaluateJavascript(
+                "(function(){var s=document.createElement('style');s.textContent='${AdBlocker.HIDE_CSS}';document.head.appendChild(s)})()", null)
         }
     }
 }, update = { v -> if (v.tag != url) { v.tag = url; v.loadUrl(url) } }, modifier = Modifier.fillMaxSize())
