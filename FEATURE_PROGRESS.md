@@ -3,6 +3,7 @@
 A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
 ## Now (2026-12-25)
+- Reader and playback fix: Google News stories that miss the publisher RSS now load in a hidden WebView; ads blocked; Clean reader keeps article images. 63 JVM tests and `check` pass. Not run on a phone.
 Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_CARD.html`, 10 dark themes).
 - [x] Selected themes: Bento grid, Command list, Daily brief, Pure black, Atlas. Built (colours and fonts); compiles, not run on a phone.
 

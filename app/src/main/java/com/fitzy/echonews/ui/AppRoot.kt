@@ -110,7 +110,7 @@ fun AppRoot(app: EchoNewsApp) {
     BackHandler(enabled = route != Route.Home) { route = Route.Home }
 
     Column(Modifier.fillMaxSize().background(Hud.Obsidian).systemBarsPadding()) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        if (route !is Route.Reader) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Head, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
             ThemePicker(app.prefs)
         }
