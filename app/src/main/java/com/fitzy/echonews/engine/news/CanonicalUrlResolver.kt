@@ -27,7 +27,7 @@ fun matchByTitle(googleTitle: String, candidates: List<FeedItem>): FeedItem? {
 }
 
 /** Resolves a Google News item to the publisher's own article URL by finding it in the publisher's RSS (no token decoding). */
-class PublisherResolver(private val fetch: (String) -> String?) {
+class CanonicalUrlResolver(private val fetch: (String) -> String?) {
     private val cache = HashMap<String, List<FeedItem>>()
 
     fun resolve(item: FeedItem): String? = runCatching {
@@ -42,4 +42,18 @@ class PublisherResolver(private val fetch: (String) -> String?) {
             fetch(url)?.let { runCatching { FeedParser.parse(it).items }.getOrNull() } ?: emptyList()
         }
     }
+}
+
+/** The page's own canonical link when it is https and on the same site, without tracking parameters (F7-AC3). */
+fun canonicalUrl(html: String, pageUrl: String): String {
+    fun site(u: String) = runCatching { java.net.URI(u).host?.removePrefix("www.") }.getOrNull()
+    val declared = Jsoup.parse(html, pageUrl).selectFirst("link[rel=canonical]")?.absUrl("href")
+    val url = declared?.takeIf { it.startsWith("https://") && site(it) == site(pageUrl) } ?: pageUrl
+    val q = url.indexOf('?')
+    if (q < 0) return url
+    val hash = url.indexOf('#', q).let { if (it < 0) url.length else it }
+    val kept = url.substring(q + 1, hash).split('&').filterNot { p ->
+        p.startsWith("utm_") || p.substringBefore('=') in setOf("gclid", "fbclid")
+    }.joinToString("&")
+    return url.substring(0, q) + (if (kept.isEmpty()) "" else "?$kept") + url.substring(hash)
 }

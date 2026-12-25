@@ -2,7 +2,7 @@ import com.fitzy.echonews.engine.news.*
 import kotlin.test.*
 
 // SYNTHETIC publisher fixtures: publisher hosts are not reachable from this environment.
-class PublisherResolverTest {
+class CanonicalUrlResolverTest {
     private fun item(title: String, link: String = "https://pub.example/x") =
         FeedItem(link, title, link, null, null, "")
 
@@ -29,17 +29,17 @@ class PublisherResolverTest {
     @Test fun resolvesViaPublisherFeed() { // F7-AC1
         val pages = mapOf("https://www.pub.example" to """<link rel="alternate" type="application/rss+xml" href="/feed.xml">""",
             "https://www.pub.example/feed.xml" to feedXml)
-        val r = PublisherResolver(pages::get)
+        val r = CanonicalUrlResolver(pages::get)
         val g = item("Chip maker unveils speech model - Pub", "https://news.google.com/rss/articles/CBM").copy(sourceName = "Pub", sourceUrl = "https://www.pub.example")
         assertEquals("https://pub.example/story-1", r.resolve(g))
     }
     @Test fun failuresReturnNull() { // F7-AC2
         val g = item("Chip maker unveils speech model - Pub").copy(sourceName = "Pub", sourceUrl = "https://www.pub.example")
-        assertNull(PublisherResolver { null }.resolve(g))
-        assertNull(PublisherResolver { "<html>no feeds</html>" }.resolve(g))
-        assertNull(PublisherResolver { "<link rel=\"alternate\" type=\"application/rss+xml\" href=\"/f\">" }.resolve(g)) // feed url returns non-XML
-        assertNull(PublisherResolver { error("boom") }.resolve(g))
-        assertNull(PublisherResolver { null }.resolve(g.copy(sourceUrl = null)))
-        assertNull(PublisherResolver { null }.resolve(g.copy(sourceUrl = "http://www.pub.example"))) // https only
+        assertNull(CanonicalUrlResolver { null }.resolve(g))
+        assertNull(CanonicalUrlResolver { "<html>no feeds</html>" }.resolve(g))
+        assertNull(CanonicalUrlResolver { "<link rel=\"alternate\" type=\"application/rss+xml\" href=\"/f\">" }.resolve(g)) // feed url returns non-XML
+        assertNull(CanonicalUrlResolver { error("boom") }.resolve(g))
+        assertNull(CanonicalUrlResolver { null }.resolve(g.copy(sourceUrl = null)))
+        assertNull(CanonicalUrlResolver { null }.resolve(g.copy(sourceUrl = "http://www.pub.example"))) // https only
     }
 }

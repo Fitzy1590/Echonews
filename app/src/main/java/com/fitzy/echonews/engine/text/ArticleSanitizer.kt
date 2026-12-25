@@ -31,9 +31,10 @@ object ArticleSanitizer {
     private val acronyms = linkedMapOf("U.S.A." to "United States of America", "U.S." to "United States",
         "U.K." to "United Kingdom", "E.U." to "European Union", "U.N." to "United Nations")
     private val magnitude = mapOf("k" to "thousand", "m" to "million", "b" to "billion", "t" to "trillion",
-        "million" to "million", "billion" to "billion", "trillion" to "trillion")
-    private val moneyMag = Regex("\\$(\\d[\\d,]*(?:\\.\\d+)?)[ ]?(K|M|B|T|million|billion|trillion)(?![A-Za-z])", RegexOption.IGNORE_CASE)
-    private val moneyPlain = Regex("\\$(\\d[\\d,]*(?:\\.\\d+)?)")
+        "million" to "million", "bn" to "billion", "billion" to "billion", "trillion" to "trillion")
+    private val currency = mapOf("$" to "dollar", "£" to "pound", "€" to "euro")
+    private val moneyMag = Regex("([$£€])(\\d+(?:,\\d{3})*(?:\\.\\d+)?)[ ]?(K|M|bn|B|T|million|billion|trillion)(?![A-Za-z])", RegexOption.IGNORE_CASE)
+    private val moneyPlain = Regex("([$£€])(\\d+(?:,\\d{3})*(?:\\.\\d+)?)")
 
     fun sanitizeHtml(html: String): String {
         val doc = Jsoup.parse(html)
@@ -53,8 +54,8 @@ object ArticleSanitizer {
             s = s.replace(Regex("(?<![A-Za-z])$e(?=[ \\t]*$)", RegexOption.MULTILINE), "$v.")
             s = s.replace(Regex("(?<![A-Za-z])$e(?![A-Za-z])"), v)
         }
-        s = moneyMag.replace(s) { "${it.groupValues[1]} ${magnitude.getValue(it.groupValues[2].lowercase())} dollars" }
-        s = moneyPlain.replace(s) { m -> m.groupValues[1].let { "$it ${if (it == "1") "dollar" else "dollars"}" } }
+        s = moneyMag.replace(s) { m -> val (sign, n, size) = m.destructured; "$n ${magnitude.getValue(size.lowercase())} ${currency.getValue(sign)}s" }
+        s = moneyPlain.replace(s) { m -> val (sign, n) = m.destructured; "$n ${currency.getValue(sign)}${if (n == "1") "" else "s"}" }
         s = s.replace(Regex("[ ]?%"), " percent").replace(Regex("[ ]*&[ ]*"), " and ")
         return s.lineSequence().joinToString("\n") { it.replace(Regex("[ \\t]+"), " ").trim() }
     }
