@@ -11,14 +11,14 @@ import java.io.File
 class QueueStore(private val file: File) {
     fun load(): List<QueueEntry> = runCatching {
         val arr = JSONArray(file.readText())
-        (0 until arr.length()).map { i ->
+        (0 until arr.length()).mapNotNull { i -> runCatching { // one bad entry must not empty the queue
             val o = arr.getJSONObject(i)
             QueueEntry(o.getString("id"), FeedItem(
                 o.getString("guid"), o.getString("title"), o.getString("link"),
                 if (o.has("publishedAt")) o.getLong("publishedAt") else null,
                 o.optString("sourceName").ifEmpty { null }, o.optString("summary"), o.optString("sourceUrl").ifEmpty { null },
             ), EntryState.valueOf(o.getString("state")), o.optString("detail").ifEmpty { null })
-        }
+        }.getOrNull() }
     }.getOrDefault(emptyList())
 
     fun save(entries: List<QueueEntry>) {

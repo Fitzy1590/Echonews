@@ -81,7 +81,7 @@ private fun CleanWebView(html: String) = AndroidView(factory = { ctx ->
 @Composable
 private fun FullWebView(url: String) = AndroidView(factory = { ctx ->
     WebView(ctx).apply {
-        settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.allowFileAccess = false
+        settings.javaScriptEnabled = true; settings.domStorageEnabled = true; settings.allowFileAccess = false; settings.allowContentAccess = false
         setBackgroundColor(Hud.palette.bg.toInt())
         webViewClient = object : AdBlockingClient() {
             override fun onPageFinished(view: WebView, url: String) = view.evaluateJavascript(

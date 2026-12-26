@@ -58,7 +58,10 @@ class SpeechDsp {
             val mid = h.size / 2
             return FloatArray(x.size) { n ->
                 var sum = 0f
-                for (k in max(0, n + mid - x.size + 1)..min(h.size - 1, n + mid)) sum += h[k] * x[n + mid - k]
+                if (n >= mid && n + mid < x.size) { // linear phase: h is symmetric, so one multiply serves two taps
+                    for (k in 0 until mid) sum += h[k] * (x[n + mid - k] + x[n - mid + k])
+                    sum += h[mid] * x[n]
+                } else for (k in max(0, n + mid - x.size + 1)..min(h.size - 1, n + mid)) sum += h[k] * x[n + mid - k]
                 sum
             }
         }

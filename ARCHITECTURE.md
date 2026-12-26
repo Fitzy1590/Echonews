@@ -104,6 +104,16 @@ Story time is the sum of its chunk durations. `JumpHistory` stores `(storyId, po
 ## 8. Reader security
 Clean view: JavaScript, file and content access off, CSP `default-src 'none'; style-src 'unsafe-inline'`, HTML rebuilt from escaped text. Full Web: separate WebView, JavaScript on, `https` navigation only.
 
+## State, storage and contracts
+| State | Owner | Stored in |
+|---|---|---|
+| Queue and entry states | `PlaylistController` (main thread) | `filesDir/queue.json`, written beside then renamed |
+| Resume position, speed, theme, custom feeds, voice settings | `PlaylistController`, `AppRoot` | `SharedPreferences` |
+| Story audio | `TTSEngine` | `cacheDir/tts`, 512 MB cap |
+| Feed and page copies | `Http` | `cacheDir/http`, 20 MB cap, used when offline |
+
+Contracts: `TTSProvider.synthesize(text, out)` throws on failure; `ArticleLoader.load(item)` returns `Loaded.Article` or `Loaded.FullWeb`; `Http.get(url)` is blocking and https only.
+
 ## 9. Evidence
 | Claim | Tag | Source |
 |---|---|---|

@@ -18,9 +18,8 @@ object TextChunker {
 
     private fun hardSplit(s: String, max: Int): List<String> {
         val out = mutableListOf<String>(); val cur = StringBuilder()
-        for (w in s.split(' ')) {
-            val piece = if (w.length > max) w.take(max) else w // pathological single token
-            if (cur.length + piece.length + 1 > max) { out.add(cur.toString()); cur.clear() }
+        for (piece in s.split(' ').flatMap { it.chunked(max) }) { // chunked: an over-long token loses nothing
+            if (cur.isNotEmpty() && cur.length + piece.length + 1 > max) { out.add(cur.toString()); cur.clear() }
             if (cur.isNotEmpty()) cur.append(' ')
             cur.append(piece)
         }

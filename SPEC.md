@@ -12,7 +12,7 @@ Claims are tagged ESTABLISHED, PLAUSIBLE, UNCERTAIN or UNKNOWN. Evidence is in `
 - **F1-AC3 (Change)** Given a malformed response, When parsing, Then the app does not crash, the feed shows an error, and previously loaded items stay visible. Today a failed refresh replaces the list with an empty one.
 - **F1-AC4 (Built)** Given the same `guid` in two refreshes, When merging, Then one item remains.
 - **F1-AC5 (Built)** Given first launch, Then Top Stories, Tech, World, Finance, Science and Custom are selectable.
-- **F1-AC6 (New)** Given a feed fetched before, When refreshing, Then `ETag` / `If-Modified-Since` are sent and HTTP 304 keeps the cached items.
+- **F1-AC6 (Built, when the server sends ETag or Last-Modified)** Given a feed fetched before, When refreshing, Then `ETag` / `If-Modified-Since` are sent and HTTP 304 keeps the cached items.
 - **F1-AC7 (Change)** Given a response with no `Content-Length`, When its body passes 5 MiB, Then the read stops with an error. Today the cap checks only the declared length, so an undeclared one passes.
 
 ## F2 Reader and paywall fallback (`components/reader/ArticleReader.kt`, `engine/news/ArticleExtractor.kt`)
@@ -61,7 +61,9 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 
 - **F6-AC5 (Built, not yet run on a phone)** The user picked themes 1, 2, 3, 9 and 10 on 2026-12-25. Each is selectable from the Theme button and the choice persists. All are dark. A theme changes colours and fonts, not layout.
   - [x] Selected themes: Bento grid, Command list, Daily brief, Pure black, Atlas.
-- **F6-AC6 (New)** Spacing uses 4, 8, 16, 24 and 32dp only. Today 6dp and 12dp appear.
+- **F6-AC6 (Built)** Spacing uses 4, 8, 16, 24 and 32dp only.
+- **F6-AC8 (Built)** Clear all asks for confirmation.
+- **F1-AC8 (Built)** Given no network and a saved copy of a feed or article, Then the saved copy is used.
 - **F6-AC7 (New)** Given a queue of two or more, Then stories can be reordered with a handle of at least 44dp.
 
 ## F7 Canonical URL resolver (`engine/news/CanonicalUrlResolver.kt`)

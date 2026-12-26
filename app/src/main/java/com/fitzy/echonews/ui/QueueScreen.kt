@@ -39,11 +39,17 @@ import com.fitzy.echonews.engine.queue.EntryState
 fun QueueScreen(c: PlaylistController, prefs: SharedPreferences, onOpenWeb: (FeedItem) -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier) {
     val entries by c.entries.collectAsStateWithLifecycle()
     val nowId by c.nowPlayingId.collectAsStateWithLifecycle()
+    var confirmClear by remember { mutableStateOf(false) }
+    if (confirmClear) AlertDialog(onDismissRequest = { confirmClear = false },
+        title = { Text("Clear the whole queue?") },
+        text = { Text("This removes every story and its saved audio.") },
+        confirmButton = { HudButton("Clear all", { confirmClear = false; c.clear() }, primary = true) },
+        dismissButton = { HudButton("Cancel", { confirmClear = false }) })
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Back", onBack)
             Box(Modifier.weight(1f))
-            if (entries.isNotEmpty()) HudButton("Clear all", { c.clear() })
+            if (entries.isNotEmpty()) HudButton("Clear all", { confirmClear = true })
         }
         VoiceSettings(prefs)
         if (entries.isEmpty()) Text("Queue is empty. Tap Add on any story.", color = Hud.Muted, fontFamily = Hud.Ui, fontSize = 14.sp)
@@ -52,7 +58,7 @@ fun QueueScreen(c: PlaylistController, prefs: SharedPreferences, onOpenWeb: (Fee
                 val active = e.id == nowId
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(4.dp)).background(if (active) Hud.Cyan.copy(alpha = .07f) else Hud.Tile)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(if (active) Hud.Cyan else Color.Transparent))
-                    Column(Modifier.weight(1f).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(e.item.title, color = if (active) Hud.Cyan else Hud.Fg, fontFamily = Hud.Ui, fontSize = 14.sp, maxLines = 3)
                         Text(label(e.state) + (e.detail?.let { " · $it" } ?: ""), color = stateColor(e.state), fontFamily = Hud.Mono, fontSize = 12.sp)
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {

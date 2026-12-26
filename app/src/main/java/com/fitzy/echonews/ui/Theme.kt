@@ -97,7 +97,7 @@ fun HudChip(label: String, selected: Boolean, onClick: () -> Unit, accent: Color
     val shape = RoundedCornerShape(4.dp)
     Box(
         Modifier.heightIn(min = 44.dp).defaultMinSize(minWidth = 44.dp).clip(shape)
-            .border(1.dp, if (selected) accent else Hud.Line, shape).selectable(selected = selected, role = Role.Tab, onClick = onClick).padding(horizontal = 12.dp),
+            .border(1.dp, if (selected) accent else Hud.Line, shape).selectable(selected = selected, role = Role.Tab, onClick = onClick).padding(horizontal = 8.dp),
         contentAlignment = Alignment.Center,
     ) { Text(label, color = if (selected) accent else Hud.Muted, fontFamily = Hud.Ui, fontSize = 13.sp) }
 }

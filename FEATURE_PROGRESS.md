@@ -23,7 +23,8 @@ Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_
 | Player wiring: float output, draggable bar, undo pill, position restore, look-ahead 1 | F5, F10 | written, compiles |
 | Screens: OPML import/export, clarity and voice settings | F8, F9-AC7 | written, compiles |
 | Sherpa-ONNX / Piper voice | F4-AC2 | NOT STARTED: needs the native library and a voice model |
-| Conditional GET | F1-AC6 | NOT STARTED |
+| HTTP disk cache: conditional GET and offline copy | F1-AC6, AC8 | tested against a local server; not run on a phone |
+| Long-word chunking, per-entry queue load, faster filters, clear-all prompt, 8dp spacing | F3, F5, F6, F9 | builds; chunking and queue load have new tests |
 | Fonts, contrast test, diagnostics export | F6, NF2 | NOT STARTED |
 | Design concept and theme | F6 | waiting for the user's pick |
 | Review fixes: resolver feed cache expires, safer queue save, web views freed, no retry loop on a bad last part, custom feeds load together, chips announce selection | F7, F5 | builds; only the cache expiry has a new test; not run on a phone |

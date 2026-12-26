@@ -19,7 +19,7 @@ import java.io.File
 
 class EchoNewsApp : Application() {
     val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
-    val http by lazy { Http() }
+    val http by lazy { Http(File(cacheDir, "http")) }
     val aggregator by lazy { FeedAggregator { http.get(it) } }
     val loader by lazy { ArticleLoader({ http.get(it) }, WebViewResolver(this)::render) }
     val prefs by lazy { getSharedPreferences("echonews", MODE_PRIVATE) }

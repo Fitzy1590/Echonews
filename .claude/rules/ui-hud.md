@@ -5,7 +5,7 @@ paths:
 ---
 # HUD UI Rules
 
-The design concept is not chosen yet (SPEC F6-AC5). Do not change theme, fonts or layout until it is.
+Themes are chosen (SPEC F6-AC5): colours and fonts change per theme, layout does not. Spacing is 4, 8, 16, 24 or 32dp; touch targets at least 44dp; ask before anything that cannot be undone.
 
 Current tokens: bg `#0B0E14` (Obsidian), play `#10B981` (Emerald), active queue `#00F2FE` (Cyan), progress `#F59E0B` (Amber).
 Fonts: Inter (UI), Merriweather (reader body), JetBrains Mono (metrics: time, speed, queue count).

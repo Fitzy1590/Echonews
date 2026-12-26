@@ -58,7 +58,16 @@ object Wav {
         file.writeBytes(b.array())
     }
 
-    fun durationMs(file: File): Long = read(file).let { it.samples.size * 1000L / it.rate }
+    /** Reads only the 44-byte header for our own float files; anything else is decoded. */
+    fun durationMs(file: File): Long {
+        val h = ByteArray(44)
+        val got = file.inputStream().use { it.read(h) }
+        val b = ByteBuffer.wrap(h).order(ByteOrder.LITTLE_ENDIAN)
+        val ours = got == 44 && b.getInt(0) == RIFF && b.getInt(12) == FMT && b.getShort(20).toInt() == 3 &&
+            b.getShort(22).toInt() == 1 && b.getShort(34).toInt() == 32 && b.getInt(36) == DATA && b.getInt(24) > 0
+        if (ours) return b.getInt(40) / 4 * 1000L / b.getInt(24)
+        return read(file).let { it.samples.size * 1000L / it.rate }
+    }
 
     private const val RIFF = 0x46464952; private const val WAVE = 0x45564157
     private const val FMT = 0x20746d66; private const val DATA = 0x61746164
