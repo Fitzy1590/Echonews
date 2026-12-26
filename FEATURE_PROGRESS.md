@@ -2,6 +2,9 @@
 
 A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
+## Vote pending (2026-12-26)
+Phase 1 audit done: CLAUDE.md is 26 lines; rules, settings, SPEC and ARCHITECTURE are current. Waiting for the pick on `VOTING_CARD.html`; no app code until then.
+
 ## Now (2026-12-25)
 - Reader and playback fix: Google News stories that miss the publisher RSS now load in a hidden WebView; ads blocked; Clean reader keeps article images. 63 JVM tests and `check` pass. Not run on a phone.
 Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_CARD.html`, 10 dark themes).
@@ -23,9 +26,11 @@ Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_
 | Player wiring: float output, draggable bar, undo pill, position restore, look-ahead 1 | F5, F10 | written, compiles |
 | Screens: OPML import/export, clarity and voice settings | F8, F9-AC7 | written, compiles |
 | Sherpa-ONNX / Piper voice | F4-AC2 | NOT STARTED: needs the native library and a voice model |
-| Conditional GET | F1-AC6 | NOT STARTED |
+| HTTP disk cache: conditional GET and offline copy | F1-AC6, AC8 | tested against a local server; not run on a phone |
+| Long-word chunking, per-entry queue load, faster filters, clear-all prompt, 8dp spacing | F3, F5, F6, F9 | builds; chunking and queue load have new tests |
 | Fonts, contrast test, diagnostics export | F6, NF2 | NOT STARTED |
 | Design concept and theme | F6 | waiting for the user's pick |
+| Review fixes: resolver feed cache expires, safer queue save, web views freed, no retry loop on a bad last part, custom feeds load together, chips announce selection | F7, F5 | builds; only the cache expiry has a new test; not run on a phone |
 | Phone checks: story gap, time to first audio, float speed control, resolver hit rate | F5-AC2, F4-AC6, F7-AC4 | NOT DONE |
 
 **Stop hook differs from the brief on purpose.** `./gradlew check --offline 2>&1 | head -50 || exit 2` returned 0 on a failing build when tested, because the pipeline reports `head`'s result.

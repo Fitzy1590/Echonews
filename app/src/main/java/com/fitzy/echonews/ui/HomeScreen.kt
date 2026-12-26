@@ -52,12 +52,12 @@ fun HomeScreen(
                 HudButton("Add feed", { dialog = true }); HudButton("Import", onImport); HudButton("Export", onExport)
             }
             Box(Modifier.weight(1f))
-            if (loading) Text("loading…", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(top = 12.dp))
+            if (loading) Text("loading…", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(top = 16.dp))
         }
         if (error != null) Text(error, color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         LazyColumn(Modifier.fillMaxSize(), contentPadding = androidx.compose.foundation.layout.PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            if (category == "Custom") items(customFeeds) { url ->
-                Row(Modifier.fillMaxWidth().border(1.dp, Hud.Line, RoundedCornerShape(4.dp)).padding(start = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            if (category == "Custom") items(customFeeds, key = { it }) { url ->
+                Row(Modifier.fillMaxWidth().border(1.dp, Hud.Line, RoundedCornerShape(4.dp)).padding(start = 16.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(url, color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 11.sp, maxLines = 2, modifier = Modifier.weight(1f))
                     HudButton("Remove", { onRemoveFeed(url) })
                 }
@@ -66,8 +66,8 @@ fun HomeScreen(
             items(items ?: emptyList(), key = { it.guid }) { s ->
                 Column(
                     Modifier.fillMaxWidth().background(Hud.Tile, RoundedCornerShape(4.dp)).border(1.dp, Hud.Line, RoundedCornerShape(4.dp))
-                        .clickable { onOpen(s) }.padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
+                        .clickable { onOpen(s) }.padding(16.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
                     Text(s.title, color = Hud.Fg, fontFamily = Hud.Head, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 16.sp, maxLines = 4)
                     Text(listOfNotNull(s.sourceName, age(s.publishedAt).ifEmpty { null }).joinToString(" · "), color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp)

@@ -26,7 +26,11 @@
       "Read(**/*.jks)",
       "Read(**/*.p12)",
       "Edit(.github/workflows/**)",
-      "Write(.github/workflows/**)"
+      "Write(.github/workflows/**)",
+      "Read(**/*.lock)",
+      "Read(Library/**)",
+      "Read(Temp/**)",
+      "Read(**/secrets/**)"
     ]
   }
 }

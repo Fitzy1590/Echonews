@@ -56,7 +56,7 @@ fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier
     var showUndo by remember { mutableStateOf(false) }
     LaunchedEffect(undo?.serial) { showUndo = undo != null; delay(8000); showUndo = false }
 
-    Column(modifier.fillMaxWidth().background(Hud.Panel).padding(horizontal = 12.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+    Column(modifier.fillMaxWidth().background(Hud.Panel).padding(horizontal = 16.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         undo?.takeIf { showUndo }?.let { u ->
             val s = u.jump.positionMs / 1000
             HudChip("Undo jump, back to %d:%02d".format(s / 60, s % 60), true, { c.undoJump() }, Hud.Cyan)
