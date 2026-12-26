@@ -1,150 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<title>EchoNews dark themes</title>
-<meta name="claude:search" content="Ten dark themes for EchoNews, an Android news reader that reads articles aloud as a playlist. Each phone mockup shows a home screen in a different style, with play buttons that work and a toggle to shortlist themes. The shortlist appears as text to send back.">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;800&family=Barlow+Condensed:wght@600;700&family=Hanken+Grotesk:wght@300;500;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;700&family=Merriweather:wght@400;700&family=Outfit:wght@500;700&family=Playfair+Display:wght@500;700&family=Plus+Jakarta+Sans:wght@500;700&family=Space+Mono:wght@400;700&display=swap">
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EchoNews: pick what comes next</title>
 <style>
-:root{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-body{margin:0;background:#17181c;color:#eceef2;font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-header,main{max-width:1200px;margin:auto;padding:24px 16px}
-h1{margin:0;font:700 clamp(30px,5vw,44px)/1.08 Outfit,sans-serif}
-header p{color:#b3b8c4;max-width:38em;margin:12px 0 0}
-main{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,328px),1fr));gap:40px 24px;padding-bottom:120px}
-article{display:flex;flex-direction:column;gap:12px}
-article h2{margin:0;font-size:20px}
-article>p{margin:0;color:#b3b8c4;font-size:14px}
-button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-width:44px;min-height:44px;padding:0}
-button:focus-visible{outline:3px solid #8fd3ff;outline-offset:1px}
-.pick{border:1px solid #484e5c;border-radius:8px;font-weight:600}
-.pick[aria-pressed=true]{background:#eceef2;color:#111;border-color:#eceef2}
-#tray{position:fixed;left:0;right:0;bottom:0;background:#0d0e11;border-top:1px solid #484e5c;padding:12px 16px max(12px,env(safe-area-inset-bottom));text-align:center;font-weight:600}
-.ph{height:680px;border:8px solid #000;border-radius:36px;overflow:hidden;background:var(--bg);color:var(--ink);font:400 14px/1.4 var(--body);display:flex;flex-direction:column}
-.scr{flex:1;overflow:hidden;padding:20px 16px 0;display:flex;flex-direction:column;gap:12px}
-.h{font-family:var(--head);font-weight:700;line-height:1.2}
-.soft{color:var(--soft)}.acc{color:var(--acc)}
-svg.i{width:22px;height:22px;fill:currentColor;flex:none}
-svg.o{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;flex:none}
-.go{width:52px;height:52px;flex:none;border-radius:var(--pr,50%);background:var(--play);color:var(--on);display:grid;place-items:center}
-.row{display:flex;align-items:center;gap:12px}
-.grow{flex:1}
-.bar{height:4px;background:var(--rail);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;width:var(--p,38%);background:var(--play)}
-.wave{display:flex;align-items:center;gap:2px;height:32px}.wave i{flex:1;background:var(--acc);border-radius:1px}
-.story{display:flex;align-items:center;gap:12px;text-align:left;width:100%;min-height:56px}
-.story[aria-current=true] .t{color:var(--acc)}
-.story small{display:block;color:var(--soft);font-size:13px}
-.nav{display:flex;justify-content:space-around;border-top:1px solid var(--rail);padding:4px 0 8px;color:var(--soft)}
-.nav span{width:44px;height:44px;display:grid;place-items:center}.nav span:first-child{color:var(--acc)}
-.dock{margin:0 12px 12px;padding:8px 12px;border:1px solid var(--rail);border-radius:var(--r);background:var(--card);display:flex;align-items:center;gap:8px}
-
-/* 1 bento */
-.t1{--bg:#0c1222;--ink:#eaf0ff;--soft:#9fadcc;--acc:#7da2ff;--play:#5b85f5;--on:#07102a;--rail:#2b3a62;--card:#111a30;--head:"Plus Jakarta Sans",sans-serif;--body:Inter,sans-serif;--r:20px;--pr:16px}
-.t1 .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.t1 .c{border:1.5px solid #34477a;border-radius:20px;padding:14px;background:var(--card);text-align:left}.t1 .w{grid-column:1/-1}
-/* 2 command */
-.t2{--bg:#0f1012;--ink:#ececef;--soft:#9a9ca4;--acc:#8ab4f8;--play:#ececef;--on:#0f1012;--rail:#2a2c32;--card:#181a1e;--head:Inter,sans-serif;--body:Inter,sans-serif;--r:12px}
-.t2 .find{display:flex;align-items:center;gap:8px;border:1.5px solid #4b5568;border-radius:10px;padding:0 12px;min-height:48px;color:var(--soft);background:var(--card)}
-.t2 .sec{border-bottom:1.5px solid #3b4252;padding-bottom:6px;color:var(--soft);font-weight:500}
-.key{border:1px solid var(--rail);border-radius:6px;background:var(--card);width:28px;height:28px;display:grid;place-items:center;font-size:13px;color:var(--soft)}
-/* 3 daily brief */
-.t3{--bg:#14100f;--ink:#f3ebe2;--soft:#ab9f95;--acc:#e8684a;--play:#e8684a;--on:#1c0a05;--rail:#332a27;--card:#1e1816;--head:"Playfair Display",serif;--body:Inter,sans-serif;--r:8px}
-.t3 .hero{background:var(--card);border-radius:8px;overflow:hidden}.t3 .hero div{padding:14px}
-.t3 .story{background:var(--card);border-radius:8px;padding:8px 10px}
-/* 4 obsidian glass */
-.t4{--bg:#0b0e14;--ink:#eaf0fa;--soft:#9aa6be;--acc:#00f2fe;--play:#10b981;--on:#04130d;--rail:#27324a;--card:#141b29;--head:Outfit,sans-serif;--body:Inter,sans-serif;--r:16px}
-.t4 .glass{background:#ffffff0d;border:1px solid #ffffff1f;border-top-color:#ffffff55;border-radius:18px;padding:16px}
-.t4 .bar i{background:#f59e0b}
-.t4 .story{border:1px solid #ffffff14;border-radius:14px;padding:8px 12px}.t4 .story[aria-current=true]{border-color:#00f2fe;box-shadow:0 0 0 3px #00f2fe22}
-/* 5 read along */
-.t5{--bg:#121015;--ink:#f1ede6;--soft:#aba4b5;--acc:#ffd84d;--play:#ffd84d;--on:#1b1500;--rail:#3b3544;--card:#1c1922;--head:Merriweather,serif;--body:Inter,sans-serif;--r:4px}
-.t5 .art{font:400 17px/1.85 Merriweather,serif;color:#a79fb0}.t5 mark{background:var(--acc);color:#1b1500;padding:2px 4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-/* 6 night radio */
-.t6{--bg:#1a0f11;--ink:#f6e7cf;--soft:#c3a993;--acc:#ff7a68;--play:#ff5a45;--on:#230603;--rail:#553137;--card:#2a181b;--head:"Barlow Condensed",sans-serif;--body:Inter,sans-serif;--r:8px;--pr:8px}
-.t6 .dial{position:relative;margin:0 -16px;height:96px;border-block:1px solid var(--rail);background:repeating-linear-gradient(90deg,#c3a99366 0 1px,transparent 1px 8px) bottom/100% 22px no-repeat #241416;display:flex;justify-content:space-around;padding-top:14px;font:400 13px "Space Mono",monospace;color:var(--soft)}
-.t6 .dial i{position:absolute;bottom:0;top:44px;left:17%;width:2px;background:var(--play)}
-.t6 .keys{display:grid;grid-template-columns:1fr 2fr 1fr;gap:6px}.t6 .keys>*{width:100%;height:60px;display:grid;place-items:center;border-radius:8px;background:var(--card);border-bottom:4px solid #0c0607}.t6 .keys .go{background:var(--play);border-bottom-color:#8d2a1c}
-/* 7 wire terminal */
-.t7{--bg:#0c0b08;--ink:#f2e9d0;--soft:#a89c7c;--acc:#ffb000;--play:#ffb000;--on:#1a1100;--rail:#38311f;--card:#15130d;--head:"JetBrains Mono",monospace;--body:"JetBrains Mono",monospace;--r:0;--pr:0}
-.t7 .story{border-bottom:1px dashed var(--rail);align-items:flex-start;padding:8px 0;font-size:13px}
-.t7 .tick{background:var(--acc);color:#1a1100;margin:0 -16px;padding:4px 16px;white-space:nowrap;overflow:hidden;font-weight:700;font-size:13px}
-/* 8 studio console */
-.t8{--bg:#1b1c1e;--ink:#f1f1ee;--soft:#a9aaa6;--acc:#ff8a3d;--play:#ff8a3d;--on:#241003;--rail:#3c3e42;--card:#26282b;--head:"Barlow Condensed",sans-serif;--body:Inter,sans-serif;--r:6px;--pr:6px}
-.t8 .panel{background:var(--card);border-radius:6px;padding:14px;border-top:1px solid #54575d;border-bottom:2px solid #0e0f10}
-.t8 .meter{display:flex;gap:3px;align-items:flex-end;height:72px;background:#101113;padding:8px;border-radius:4px}.t8 .meter i{flex:1;background:repeating-linear-gradient(0deg,#ff8a3d 0 4px,transparent 4px 6px)}
-.t8 .knobs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.t8 .knob{width:56px;height:56px;border-radius:50%;margin:0 auto 4px;background:#17181a;border:3px solid #4a4d52;position:relative}.t8 .knob:after{content:"";position:absolute;left:23px;top:4px;width:4px;height:16px;background:var(--acc);transform-origin:50% 21px;transform:rotate(var(--a))}
-/* 9 oled mono */
-.t9{--bg:#000;--ink:#fff;--soft:#9b9b9b;--acc:#fff;--play:#fff;--on:#000;--rail:#2a2a2a;--card:#000;--head:Archivo,sans-serif;--body:Archivo,sans-serif;--r:40px}
-.t9 .big{font:800 44px/1.02 Archivo,sans-serif;letter-spacing:-.03em}
-.t9 .story{border-top:1px solid var(--rail);padding:10px 0}.t9 .story[aria-current=true] .t{text-decoration:underline;text-underline-offset:4px}
-/* 10 atlas */
-.t10{--bg:#0a2540;--ink:#fff;--soft:#9fc4e4;--acc:#ff7aa0;--play:#ff5c8a;--on:#33000f;--rail:#27527c;--card:#11355a;--head:"Hanken Grotesk",sans-serif;--body:"Hanken Grotesk",sans-serif;--r:28px}
-.t10 .clock{font:300 60px/1 "Hanken Grotesk",sans-serif}
-.t10 .line{position:relative;padding-left:20px;display:flex;flex-direction:column;gap:8px}.t10 .line:before{content:"";position:absolute;left:5px;top:12px;bottom:12px;width:2px;background:var(--rail)}
-.t10 .story{position:relative}.t10 .story:before{content:"";position:absolute;left:-19px;width:10px;height:10px;border-radius:50%;background:var(--soft)}.t10 .story[aria-current=true]:before{background:var(--play);box-shadow:0 0 0 4px #ff5c8a44}
-</style>
-</head>
-<body>
-<header>
-  <h1>Ten dark themes for EchoNews</h1>
-  <p>Themes 1 to 3 start from your three references. Tap play or a story to try each one. Press Choose on the ones you want as selectable themes, then send me the numbers from the bar at the bottom. Sample stories, no sound.</p>
-</header>
-<main id="m"></main>
-<div id="tray" role="status">No themes chosen yet</div>
-<script>
-{
-const S=[["Global climate summit reaches agreement","The Daily Byte","4:28"],["New AI chips run speech on the phone","TechCrunch","3:51"],["Stocks rally on stronger earnings","Bloomberg","5:12"],["Coastal grid upgrade clears review","BBC","2:47"]];
-const T=[["Bento grid","Tiles sized by job: briefing, voice status, queue.","Your first reference"],
-["Command list","Search first, ruled sections, one slim player.","Your second reference"],
-["Daily brief","Serif front page with one lead story and a vermilion accent.","Your third reference"],
-["Obsidian glass","Translucent panels, cyan for the playing story.","Closest to the app today"],
-["Read along","The article fills the screen and the spoken sentence is marked.","Sentence timing still to be proven"],
-["Night radio","A tuner dial and heavy keys.","Easy to hit while walking"],
-["Wire room","Amber monospace newswire with a headline ticker.","Densest list"],
-["Studio console","Level meter, three dials and hard keys.","Shows the voice processing"],
-["Pure black","White type only, very large headline.","Lights the fewest pixels"],
-["Atlas","Deep blue timeline of the morning briefing.","Stories in listening order"]];
-const P={play:"M8 5l12 7-12 7z",pause:"M6 5h4v14H6zM14 5h4v14h-4z",next:"M15 5h3v14h-3zM5 5v14l9-7z",prev:"M6 5h3v14H6zM19 5v14l-9-7z"};
-const i=(n,c="i")=>`<svg class="${c}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]||n}"/></svg>`;
-const O={home:"M4 11l8-7 8 7v9h-5v-6H9v6H4z",find:"M11 5a6 6 0 100 12 6 6 0 000-12zM16 16l4 4",save:"M7 4h10v16l-5-4-5 4z",me:"M12 4a4 4 0 100 8 4 4 0 000-8zM5 20c1-4 13-4 14 0"};
-const nav=()=>`<div class="nav">${Object.values(O).map(d=>`<span>${i(d,"o")}</span>`).join("")}</div>`;
-const wave=(n=32,h=32)=>`<div class="wave" style="height:${h}px">${Array.from({length:n},(_,k)=>`<i style="height:${20+Math.abs(Math.sin(k*1.9)*Math.cos(k*.37))*80}%"></i>`).join("")}</div>`;
-function draw(el,n,s){
-  const go=()=>`<button class="go" data-go aria-label="${s.on?"Pause":"Play"}">${i(s.on?"pause":"play")}</button>`;
-  const st=(k,extra="",meta=true)=>`<button class="story" data-k="${k}" aria-current="${k==s.k}">${extra}<span class="grow"><span class="t">${S[k][0]}</span>${meta?`<small>${S[k][1]} \u00b7 ${S[k][2]}</small>`:""}</span></button>`;
-  const list=(a=0,b=3,e,m)=>S.slice(a,b).map((_,k)=>st(a+k,e?e(a+k):"",m)).join("");
-  const now=S[s.k][0];
-  const dock=()=>`<div class="dock">${go()}<div class="grow">${wave(28,24)}<div class="soft" style="font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${now}</div></div><button data-next aria-label="Next">${i("next")}</button></div>`;
-  const art={bento:`<svg width="88" height="88" viewBox="0 0 88 88" aria-hidden="true"><circle cx="38" cy="38" r="30" fill="#2f5bb7"/><path d="M20 24c10-8 20 2 16 12s8 10 4 22c-6 6-14-4-12-14s-16-10-8-20z" fill="#5fbf8f"/><rect x="52" y="34" width="20" height="34" rx="10" fill="#c9d6ff"/><path d="M46 56c0 24 32 24 32 0M62 74v10M50 84h24" stroke="#c9d6ff" stroke-width="3" fill="none"/></svg>`};
-  const V=[
-  ()=>`<div class="scr"><div class="g"><div class="c w row">${art.bento}<div><div class="h" style="font-size:22px">EchoNews<br>Top stories</div><div class="soft">Your daily briefing</div></div></div>
-    <div class="c">${wave(18,36)}<div class="h" style="font-size:17px;margin-top:8px">Voice</div><div class="soft">On phone, 48 kHz</div></div><div class="c"><div class="h" style="font-size:17px">Queue time</div><div class="h acc" style="font-size:34px;margin-top:8px">16m</div><div class="soft">4 stories</div></div>
-    <div class="c w"><div class="row">${go()}<div class="bar grow"><i></i></div></div><div style="margin-top:8px">${list(0,3,null,false)}</div></div></div></div>${nav()}`,
-  ()=>`<div class="scr"><div class="h" style="font-size:19px">EchoNews</div><div class="find">${i(O.find,"o")}Search news or run a command</div>
-    ${["Top stories","Tech","Markets"].map((h,k)=>`<div class="sec">${h}</div>${st(k,`<span class="key">${k+1}</span>`)}`).join("")}</div>${dock()}`,
-  ()=>`<div class="scr"><div class="row"><div class="grow"><div class="h" style="font-size:25px">The Daily Brief</div><div class="soft">Friday 25 December</div></div>${go()}</div>
-    <div class="hero"><svg viewBox="0 0 320 110" width="100%" aria-hidden="true"><rect width="320" height="110" fill="#2a1d19"/><path d="M160 110A70 70 0 01230 40v70z" fill="#e8684a"/><path d="M230 40l60 70h-60z" fill="#8d3b28"/><circle cx="110" cy="64" r="30" fill="#c9a27a"/><path d="M40 110l40-60 40 60z" fill="#4a302a"/></svg><div><div class="acc" style="font-size:13px;font-weight:600">Business and tech</div><div class="h" style="font-size:22px">${now}</div></div></div>${list(1,4)}</div>${nav()}`,
-  ()=>`<div class="scr"><div class="h" style="font-size:22px">EchoNews</div><div class="glass"><div class="soft">${S[s.k][1]}</div><div class="h" style="font-size:21px;margin:4px 0 16px">${now}</div><div class="bar"><i></i></div><div class="row" style="justify-content:center;margin-top:12px;gap:32px"><button data-prev aria-label="Previous">${i("prev")}</button>${go()}<button data-next aria-label="Next">${i("next")}</button></div></div>${list(0,3)}</div>`,
-  ()=>`<div class="scr"><div class="soft">${S[s.k][1]}</div><div class="h" style="font-size:22px">${now}</div><div class="art"><p>Delegates agreed the final text late on Thursday.</p><p><mark>The deal sets a firm date for the first review.</mark></p><p>\u201CThis was the hard part,\u201D one negotiator said.</p><p>Talks on funding resume in the spring.</p></div></div><div style="padding:0 16px 16px"><div class="bar"><i></i></div><div class="row" style="justify-content:space-between;margin-top:8px"><button>1.0x</button><button data-prev aria-label="Previous">${i("prev")}</button>${go()}<button data-next aria-label="Next">${i("next")}</button><button>Sleep</button></div></div>`,
-  ()=>`<div class="scr"><div class="h" style="font-size:24px">EchoNews</div><div class="dial"><span>Byte</span><span>Crunch</span><span>Markets</span><i style="left:${17+s.k%3*33}%"></i></div><div class="h" style="font-size:36px;line-height:1.05">${now}</div><div class="keys"><button data-prev aria-label="Previous">${i("prev")}</button>${go()}<button data-next aria-label="Next">${i("next")}</button></div>${list(0,3)}</div>`,
-  ()=>`<div class="scr"><div class="row"><div class="h grow acc">ECHONEWS WIRE</div><span class="soft">09:41</span></div><div class="tick">LATEST: ${now}</div><div>${S.map((x,k)=>st(k,`<span class="acc">0${9-k}:1${k}</span>`)).join("")}</div></div><div class="dock">${go()}<div class="grow"><div class="bar"><i></i></div><div class="soft" style="font-size:13px;margin-top:6px">1:42 / ${S[s.k][2]}  1.5x</div></div></div>`,
-  ()=>`<div class="scr"><div class="h" style="font-size:24px">ECHONEWS STUDIO</div><div class="panel"><div class="meter">${Array.from({length:24},(_,k)=>`<i style="height:${30+Math.abs(Math.sin(k*1.3))*70}%"></i>`).join("")}</div><div class="h" style="font-size:22px;margin:10px 0">${now}</div><div class="row"><button data-prev aria-label="Previous">${i("prev")}</button>${go()}<button data-next aria-label="Next">${i("next")}</button><div class="bar grow"><i></i></div></div></div>
-    <div class="panel knobs">${[["Speed","1.0x",-90],["Clarity","+6.5 dB",40],["Sleep","Off",-135]].map(k=>`<div><div class="knob" style="--a:${k[2]}deg"></div>${k[0]}<br><span class="soft">${k[1]}</span></div>`).join("")}</div>${list(1,3)}</div>`,
-  ()=>`<div class="scr"><div class="soft">EchoNews \u00b7 ${S[s.k][1]}</div><div class="big">${now}</div><div class="row">${go()}<div class="bar grow"><i></i></div><span class="soft">${S[s.k][2]}</span></div><div>${S.map((_,k)=>k==s.k?"":st(k)).join("")}</div></div>`,
-  ()=>`<div class="scr"><div class="clock">09:41</div><div class="h" style="font-size:20px">Morning briefing, 16 minutes</div><div class="line">${list(0,4)}</div></div><div class="dock">${go()}<div class="grow"><div style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${now}</div><div class="bar" style="margin-top:6px"><i></i></div></div><button data-next aria-label="Next">${i("next")}</button></div>`];
-  el.innerHTML=V[n]();
-}
-const m=document.getElementById("m"),chosen=new Set();
-m.innerHTML=T.map((t,n)=>`<article id="t${n+1}"><h2>${n+1}. ${t[0]}</h2><p>${t[2]}. ${t[1]}</p><div class="ph t${n+1}"></div><button class="pick" aria-pressed="false" data-n="${n+1}">Choose ${t[0]}</button></article>`).join("");
-T.forEach((t,n)=>{const el=m.querySelector(".ph.t"+(n+1)),s={k:0,on:false};draw(el,n,s);
-  el.onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-    if("go" in d)s.on=!s.on;else if(d.k){s.k=+d.k;s.on=true}else if("next" in d)s.k=(s.k+1)%4;else if("prev" in d)s.k=(s.k+3)%4;else return;draw(el,n,s)}});
-m.addEventListener("click",e=>{const b=e.target.closest(".pick");if(!b)return;const n=+b.dataset.n;chosen.has(n)?chosen.delete(n):chosen.add(n);b.setAttribute("aria-pressed",chosen.has(n));
-  document.getElementById("tray").textContent=chosen.size?"Send me: themes "+[...chosen].sort((a,b)=>a-b).join(", "):"No themes chosen yet"});
-}
-</script>
-</body>
-</html>
+body{margin:0;background:#0F172A;color:#e8eef8;font:16px/1.5 Inter,system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:24px 16px 120px}
+label{display:block;border:1px solid #33415c;border-radius:8px;padding:16px;margin:16px 0;cursor:pointer}
+label:has(:checked){border-color:#00F2FE}
+input{width:24px;height:24px;vertical-align:middle;margin-right:8px;accent-color:#10B981}
+p{margin:8px 0 0;color:#aab6cc}
+pre{font:14px/1.6 "JetBrains Mono",monospace;background:#0a1020;border-radius:8px;padding:8px 16px;margin:8px 0 0;overflow-x:auto}
+footer{position:fixed;left:0;right:0;bottom:0;background:#0a1020;border-top:1px solid #33415c;padding:16px;text-align:center}
+output{font-weight:600}
+</style></head><body><main>
+<h1>What should EchoNews get next?</h1>
+<p>Tick any number, then send the line at the bottom. Sketches are rough, not final screens. Your five themes stay as they are.</p>
+<label><input type="checkbox" value="1"><b>1. Start playing sooner</b> (recommended)<p>Play the first part while the rest of the story is still being turned into speech.</p><pre>tap Play  &gt;  part 1 plays  &gt;  parts 2, 3 ready in the background</pre></label>
+<label><input type="checkbox" value="2"><b>2. Updates that install over the old app</b><p>One fixed signing key and an optimised build. You would need to keep the key somewhere safe.</p><pre>new file  &gt;  Install  &gt;  feeds and queue kept</pre></label>
+<label><input type="checkbox" value="3"><b>3. Drag to reorder the queue</b><p>A handle on each story.</p><pre>≡  Rates held as inflation cools
+≡  Chip maker unveils speech model</pre></label>
+<label><input type="checkbox" value="4"><b>4. Better on-phone voice</b><p>Downloadable voice that works offline. Bigger app, more work, and speed on your phone is unknown.</p><pre>Voice: System  |  [ Downloaded voice ]</pre></label>
+<label><input type="checkbox" value="5"><b>5. Export a problem report</b><p>Off by default. One tap saves a log with passwords and keys removed.</p><pre>[ Export diagnostic package ]</pre></label>
+</main><footer>Send this: <output id="o">none picked</output></footer>
+<script>addEventListener('change',()=>{const v=[...document.querySelectorAll(':checked')].map(i=>i.value);o.textContent=v.length?'Build '+v.join(', '):'none picked'})</script>
+</body></html>

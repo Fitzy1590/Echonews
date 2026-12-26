@@ -1,16 +1,11 @@
-# Visual Voting Card: EchoNews dark themes
+# Visual Voting Card: next features (2026-12-26)
 
-Mockup: `VOTING_CARD.html`. The user picks which themes become selectable in the app. Replaces the earlier concept card.
+Mockup: `VOTING_CARD.html`. No app code until the user picks.
 
-- [x] 1. Bento grid (from the user's first reference)
-- [x] 2. Command list (second reference)
-- [x] 3. Daily brief (third reference)
-- [ ] 4. Obsidian glass
-- [ ] 5. Read along (needs sentence timing, unproven)
-- [ ] 6. Night radio
-- [ ] 7. Wire room
-- [ ] 8. Studio console
-- [x] 9. Pure black
-- [x] 10. Atlas
+- [ ] 1. Start playing sooner (recommended)
+- [ ] 2. Fixed signing key and optimised build
+- [ ] 3. Drag to reorder the queue
+- [ ] 4. Downloadable on-phone voice
+- [ ] 5. Diagnostic export
 
-Record the picks here, in `SPEC.md` and in `FEATURE_PROGRESS.md` before theme code.
+Earlier votes, still in force: Option A; themes Bento grid, Command list, Daily brief, Pure black, Atlas (old mockup in git history).

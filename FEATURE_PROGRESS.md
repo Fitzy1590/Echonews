@@ -2,6 +2,9 @@
 
 A feature is DONE only after `./gradlew check --offline` passes. "Unverified" means it has never run on a phone.
 
+## Vote pending (2026-12-26)
+Phase 1 audit done: CLAUDE.md is 26 lines; rules, settings, SPEC and ARCHITECTURE are current. Waiting for the pick on `VOTING_CARD.html`; no app code until then.
+
 ## Now (2026-12-25)
 - Reader and playback fix: Google News stories that miss the publisher RSS now load in a hidden WebView; ads blocked; Clean reader keeps article images. 63 JVM tests and `check` pass. Not run on a phone.
 Option A voted. UI theme waits for the user's pick of a design concept (`VOTING_CARD.html`, 10 dark themes).
