@@ -1,15 +1,18 @@
 ---
 paths:
-  - "src/engine/audio/**"
+  - "app/src/main/java/com/fitzy/echonews/engine/audio/**"
+  - "app/src/main/java/com/fitzy/echonews/engine/queue/**"
 ---
-# Media Queue Rules
+# Media Queue Rules (SPEC F4, F5, F10)
 
-- Playback runs in a `MediaSessionService` (`foregroundServiceType=mediaPlayback`); UI binds via `MediaController`. No player instance in an Activity.
-- One ExoPlayer playlist of chunk-file `MediaItem`s per story; gapless relies on playlist transitions, not manual `prepare()` per item.
-- `setHandleAudioBecomingNoisy(true)`; `AudioAttributes` = `USAGE_MEDIA` + `CONTENT_TYPE_SPEECH`, `handleAudioFocus=true`.
-- Speed range 1.0x–2.5x via `PlaybackParameters`; persist in `playback_state`.
-- Pre-synthesis: max lookahead 2 stories; cache size-capped (LRU); cancel on queue edit.
-- Provider calls behind `TTSProvider`; cloud key from encrypted storage, never in logs/exports (`[REDACTED]`).
-- Queue persists in Room; restore position on process death.
-- Do not claim gap < 10 ms without an instrumented measurement committed with the change.
-- Proof-first: playback/queue bugs need a failing test or reproduction script before the fix.
+- Playback runs in a `MediaSessionService` (`mediaPlayback`). No player in an Activity.
+- One ExoPlayer playlist holds the chunk files of all ready stories, all in one audio format.
+- Next, previous, seek and progress act on stories, never on chunks.
+- Audio focus on; pause on headset disconnect.
+- Speed 1.0x to 2.5x, pitch unchanged. With float output, speed must go through `AudioTrack` (ARCHITECTURE.md §5).
+- Look-ahead is 1 story. Cache cap is 512 MB; delete played stories first, never the current or next one.
+- Speech engines sit behind `TTSProvider`. On failure try the next engine, then skip the story.
+- Plain `http` only to `localhost` or `127.0.0.1`.
+- Undo: push on user jumps only, at most 50 entries, an undo never pushes.
+- Do not claim a gap under 10 ms without a phone measurement in the same change.
+- Playback and queue bugs need a failing test or repro script first.

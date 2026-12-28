@@ -1,6 +1,6 @@
-import engine.news.*
-import engine.queue.*
-import engine.text.TextChunker
+import com.fitzy.echonews.engine.news.*
+import com.fitzy.echonews.engine.queue.*
+import com.fitzy.echonews.engine.text.TextChunker
 import kotlin.test.*
 
 class QueueAndChunkTest {

@@ -1,4 +1,4 @@
-import engine.text.ArticleSanitizer as S
+import com.fitzy.echonews.engine.text.ArticleSanitizer as S
 import kotlin.test.*
 
 class ArticleSanitizerTest {
