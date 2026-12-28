@@ -17,6 +17,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.systemBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -72,6 +73,7 @@ fun AppRoot(app: EchoNewsApp) {
             val results = withContext(Dispatchers.IO) { urls.map { async { app.aggregator.load(it) } }.awaitAll() }
             items[cat] = mergeRefresh(items[cat], results)
             if (urls.isNotEmpty() && results.all { it.isFailure }) errors[cat] = "Could not load feed: ${results.first().exceptionOrNull()?.message}"
+            results.forEach { r -> r.exceptionOrNull()?.let { app.log.add { "Feed load failed: $it" } } }
             loading[cat] = false
         }
     }
@@ -114,6 +116,8 @@ fun AppRoot(app: EchoNewsApp) {
     Column(Modifier.fillMaxSize().background(Hud.Obsidian).systemBarsPadding()) {
         if (route !is Route.Reader) Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("EchoNews", color = Hud.Fg, fontFamily = Hud.Head, fontWeight = FontWeight.Bold, fontSize = 20.sp, modifier = Modifier.weight(1f))
+            AppSettings(app)
+            Box(Modifier.width(8.dp))
             ThemePicker(app.prefs)
         }
         Box(Modifier.weight(1f)) {

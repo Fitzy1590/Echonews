@@ -11,11 +11,26 @@ android {
         applicationId = "com.fitzy.echonews"
         minSdk = 26
         targetSdk = 36
-        versionCode = 1
-        versionName = "0.1.0"
+        versionCode = 2
+        versionName = "0.2.0"
+    }
+    // The release key lives outside the repository; its location and password come from the environment.
+    val keystore = System.getenv("ECHONEWS_KEYSTORE")
+    signingConfigs {
+        if (keystore != null) create("release") {
+            storeFile = file(keystore); storePassword = System.getenv("ECHONEWS_KEYSTORE_PASSWORD")
+            keyAlias = "echonews"; keyPassword = System.getenv("ECHONEWS_KEYSTORE_PASSWORD")
+        }
+    }
+    buildTypes {
+        release {
+            isMinifyEnabled = true; isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
+            signingConfig = signingConfigs.findByName("release")
+        }
     }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
-    buildFeatures { compose = true }
+    buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests.isReturnDefaultValues = true }
 }
 

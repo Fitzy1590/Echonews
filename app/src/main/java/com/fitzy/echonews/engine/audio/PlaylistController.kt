@@ -50,6 +50,7 @@ class PlaylistController(
     private val store: QueueStore,
     private val prefs: android.content.SharedPreferences,
     private val serviceClass: Class<*>,
+    private val onError: (String) -> Unit = {},
 ) {
     // Float output switches off Media3's own speed processing, so speed goes through AudioTrack (ARCHITECTURE §5).
     val player: ExoPlayer = ExoPlayer.Builder(context, DefaultRenderersFactory(context)
@@ -64,6 +65,9 @@ class PlaylistController(
     })
     private val chunkCounts = HashMap<String, Int>()
     private val chunkMs = HashMap<String, List<Long>>()
+    private val chunkTotals = HashMap<String, Int>()
+    private var streaming: String? = null // story whose later chunks are still being synthesized
+    private var starved = false // playback caught up with synthesis
     private val history = JumpHistory()
     private var jumpSerial = 0
     private var resume: Jump? = prefs.getString("resume_id", null)?.let { Jump(it, prefs.getLong("resume_ms", 0)) }
@@ -101,13 +105,14 @@ class PlaylistController(
                 val prev = _nowPlaying.value
                 val now = mediaItem?.mediaId?.substringBefore('#')
                 if (now == prev) return
-                if (prev != null && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && queue.get(prev)?.state == EntryState.READY) setState(prev, EntryState.PLAYED)
+                if (prev != null && prev != streaming && reason == Player.MEDIA_ITEM_TRANSITION_REASON_AUTO && queue.get(prev)?.state == EntryState.READY) setState(prev, EntryState.PLAYED)
                 _nowPlaying.value = now
                 updatePauseAtEnd()
                 kick()
             }
             override fun onPlaybackStateChanged(state: Int) {
                 if (state == Player.STATE_ENDED) {
+                    if (streaming != null && streaming == _nowPlaying.value) { starved = true; return }
                     _nowPlaying.value?.let { if (queue.get(it)?.state == EntryState.READY) setState(it, EntryState.PLAYED) }
                     awaitingNext = queue.entries.any { it.state == EntryState.QUEUED || it.state == EntryState.PREPARING }
                 }
@@ -117,6 +122,7 @@ class PlaylistController(
                 if (reason == Player.PLAY_WHEN_READY_CHANGE_REASON_END_OF_MEDIA_ITEM && sleepAtEnd) clearSleep()
             }
             override fun onPlayerError(error: PlaybackException) {
+                onError("Player error ${error.errorCodeName}: ${error.message}")
                 // Re-preparing a bad last part would fail again forever, so only continue when there is a next one.
                 val more = player.hasNextMediaItem()
                 _events.tryEmit(PlayerEvent(if (more) "Playback error; skipping to the next part" else "Playback error"))
@@ -147,13 +153,17 @@ class PlaylistController(
     }
 
     fun remove(id: String) {
-        val from = firstIndexOf(id); val n = chunkCounts.remove(id) ?: 0
-        if (from >= 0 && n > 0) player.removeMediaItems(from, from + n)
-        chunkMs.remove(id); if (resume?.storyId == id) resume = null
+        dropAudio(id); if (resume?.storyId == id) resume = null
         queue.remove(id); tts.purge(id); if (pendingPlayId == id) pendingPlayId = null
         publish()
     }
-    fun clear() { player.clearMediaItems(); chunkCounts.clear(); chunkMs.clear(); history.clear(); _undo.value = null; resume = null; queue.clear(); tts.purgeAll(); pendingPlayId = null; _nowPlaying.value = null; publish() }
+    fun clear() { player.clearMediaItems(); chunkCounts.clear(); chunkMs.clear(); chunkTotals.clear(); history.clear(); _undo.value = null; resume = null; queue.clear(); tts.purgeAll(); pendingPlayId = null; _nowPlaying.value = null; publish() }
+    fun move(id: String, to: Int) {
+        val from = firstIndexOf(id); val n = chunkCounts[id] ?: 0
+        if (!queue.move(id, to)) return
+        if (from >= 0 && n > 0) player.moveMediaItems(from, from + n, queue.entries.takeWhile { it.id != id }.sumOf { chunkCounts[it.id] ?: 0 })
+        updatePauseAtEnd(); publish(); kick()
+    }
     fun retry(id: String) { queue.setState(id, EntryState.QUEUED); publish(); kick() }
 
     fun hasNextStory(): Boolean = storyNeighbor(+1) != null
@@ -221,7 +231,7 @@ class PlaylistController(
     }
     private fun updatePauseAtEnd() {
         val id = _nowPlaying.value ?: return
-        val last = player.currentMediaItem?.mediaId == "$id#${(chunkCounts[id] ?: 1) - 1}"
+        val last = player.currentMediaItem?.mediaId == "$id#${(chunkTotals[id] ?: chunkCounts[id] ?: 1) - 1}"
         player.pauseAtEndOfMediaItems = sleepAtEnd && last
     }
     private fun startEntry(id: String, play: Boolean = true, jump: Boolean = true) {
@@ -236,7 +246,7 @@ class PlaylistController(
         val id = _nowPlaying.value; val n = id?.let { chunkCounts[it] } ?: 0
         if (id == null || n == 0) { _progress.value = 0f; _part.value = ""; return }
         val part = player.currentMediaItem?.mediaId?.substringAfter('#')?.toIntOrNull() ?: 0
-        _part.value = "${part + 1}/$n"
+        _part.value = "${part + 1}/${chunkTotals[id] ?: n}"
         val pos = positionMs(id) ?: return
         val total = chunkMs[id]?.sum()?.takeIf { it > 0 } ?: return
         _progress.value = (pos.toFloat() / total).coerceIn(0f, 1f)
@@ -268,40 +278,59 @@ class PlaylistController(
                 is Loaded.Article -> {
                     val a = l.article
                     val speech = ArticleSanitizer.normalizeSpeech(a.title.trimEnd('.') + ".\n" + a.text)
-                    val files = tts.synthesizeStory(e.id, speech)
-                    val durations = withContext(Dispatchers.IO) { files.map { runCatching { Wav.durationMs(it) }.getOrDefault(0L) } }
-                    if (queue.indexOf(e.id) < 0) { tts.purge(e.id); return } // removed while preparing
-                    val items = files.mapIndexed { i, f ->
-                        MediaItem.Builder().setMediaId("${e.id}#$i").setUri(Uri.fromFile(f))
-                            .setMediaMetadata(MediaMetadata.Builder().setTitle(a.title).setArtist(e.item.sourceName).build()).build()
+                    var back = resume?.takeIf { it.storyId == e.id } // position saved before the app closed
+                    // Play from the first chunk, unless a later story is already in the playlist or a saved position is due.
+                    val early = back == null && queue.entries.dropWhile { it.id != e.id }.drop(1).none { it.id in chunkCounts }
+                    val durations = mutableListOf<Long>()
+                    fun offer() {
+                        setState(e.id, EntryState.READY)
+                        if (pendingPlayId == e.id) startEntry(e.id)
+                        else if (awaitingNext && player.playbackState == Player.STATE_ENDED) startEntry(e.id, jump = false)
                     }
-                    val at = queue.entries.takeWhile { it.id != e.id }.sumOf { chunkCounts[it.id] ?: 0 }
-                    player.addMediaItems(at, items); chunkCounts[e.id] = items.size; chunkMs[e.id] = durations
-                    if (player.playbackState == Player.STATE_IDLE) player.prepare()
-                    setState(e.id, EntryState.READY)
-                    val back = resume?.takeIf { it.storyId == e.id } // position saved before the app closed
-                    if (pendingPlayId == e.id) startEntry(e.id)
-                    else if (awaitingNext && player.playbackState == Player.STATE_ENDED) startEntry(e.id, jump = false)
-                    if (back != null) { seekStory(e.id, back.positionMs); resume = null }
+                    streaming = e.id; starved = false
+                    tts.synthesizeStory(e.id, speech) { i, total, f ->
+                        val ms = withContext(Dispatchers.IO) { runCatching { Wav.durationMs(f) }.getOrDefault(0L) }
+                        if (queue.indexOf(e.id) < 0) throw Removed()
+                        val item = MediaItem.Builder().setMediaId("${e.id}#$i").setUri(Uri.fromFile(f))
+                            .setMediaMetadata(MediaMetadata.Builder().setTitle(a.title).setArtist(e.item.sourceName).build()).build()
+                        val at = queue.entries.takeWhile { it.id != e.id }.sumOf { chunkCounts[it.id] ?: 0 } + i
+                        durations.add(ms); chunkCounts[e.id] = i + 1; chunkMs[e.id] = durations.toList(); chunkTotals[e.id] = total
+                        player.addMediaItem(at, item)
+                        if (player.playbackState == Player.STATE_IDLE) player.prepare()
+                        if (early && i == 0) offer()
+                        else if (starved) { starved = false; player.seekTo(at, 0) }
+                        updatePauseAtEnd()
+                    }
+                    streaming = null
+                    if (!early) offer()
+                    back?.let { seekStory(e.id, it.positionMs); resume = null }
                     trimCache()
                 }
             }
+        } catch (_: Removed) { tts.purge(e.id)
         } catch (c: CancellationException) { throw c
         } catch (t: Throwable) {
+            dropAudio(e.id) // chunks queued before the failure
             setState(e.id, EntryState.FAILED, t.message ?: "Failed")
+            onError("Prepare failed for ${e.item.link}: $t")
             if (resume?.storyId == e.id) resume = null
             _events.tryEmit(PlayerEvent("Could not prepare \"${e.item.title.take(40)}\": ${t.message}"))
             if (pendingPlayId == e.id) pendingPlayId = null
-        }
+        } finally { streaming = null; starved = false }
+    }
+
+    private class Removed : Exception()
+    private fun dropAudio(id: String) {
+        val from = firstIndexOf(id); val n = chunkCounts.remove(id) ?: 0
+        if (from >= 0 && n > 0) player.removeMediaItems(from, from + n)
+        chunkMs.remove(id); chunkTotals.remove(id)
     }
 
     /** Over the cap, drop the audio of played stories, oldest first; never the current one. */
     private fun trimCache() {
         val played = queue.entries.filter { it.state == EntryState.PLAYED && it.id != _nowPlaying.value }.map { it.id }
         for (id in tts.overCap(played)) {
-            val from = firstIndexOf(id); val n = chunkCounts.remove(id) ?: 0
-            if (from >= 0 && n > 0) player.removeMediaItems(from, from + n)
-            chunkMs.remove(id); tts.purge(id)
+            dropAudio(id); tts.purge(id)
         }
     }
 

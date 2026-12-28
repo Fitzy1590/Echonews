@@ -1,6 +1,15 @@
 package com.fitzy.echonews.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.semantics.CustomAccessibilityAction
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -53,11 +62,13 @@ fun QueueScreen(c: PlaylistController, prefs: SharedPreferences, onOpenWeb: (Fee
         }
         VoiceSettings(prefs)
         if (entries.isEmpty()) Text("Queue is empty. Tap Add on any story.", color = Hud.Muted, fontFamily = Hud.Ui, fontSize = 14.sp)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        val listState = rememberLazyListState()
+        LazyColumn(state = listState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
             items(entries, key = { it.id }) { e ->
                 val active = e.id == nowId
                 Row(Modifier.fillMaxWidth().height(IntrinsicSize.Min).clip(RoundedCornerShape(4.dp)).background(if (active) Hud.Cyan.copy(alpha = .07f) else Hud.Tile)) {
                     Box(Modifier.width(3.dp).fillMaxHeight().background(if (active) Hud.Cyan else Color.Transparent))
+                    DragHandle(c, e.id, listState)
                     Column(Modifier.weight(1f).padding(16.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                         Text(e.item.title, color = if (active) Hud.Cyan else Hud.Fg, fontFamily = Hud.Ui, fontSize = 14.sp, maxLines = 3)
                         Text(label(e.state) + (e.detail?.let { " · $it" } ?: ""), color = stateColor(e.state), fontFamily = Hud.Mono, fontSize = 12.sp)
@@ -95,6 +106,33 @@ private fun VoiceSettings(prefs: SharedPreferences) {
             confirmButton = { HudButton("Use", { voiceStudioUrl(text)?.let { save(it) } }, primary = true) },
             dismissButton = { HudButton("Use System voice", { save(null) }) })
     }
+}
+
+/** 48dp grip: drag past half a row to swap. Screen readers get Move up and Move down instead. */
+@Composable
+private fun DragHandle(c: PlaylistController, id: String, listState: LazyListState) {
+    fun step(by: Int): Boolean {
+        val at = c.entries.value.indexOfFirst { it.id == id }
+        if (at < 0 || at + by !in c.entries.value.indices) return false
+        c.move(id, at + by)
+        return true
+    }
+    Box(
+        Modifier.width(48.dp).fillMaxHeight().semantics {
+            contentDescription = "Reorder story"
+            customActions = listOf(CustomAccessibilityAction("Move up") { step(-1) }, CustomAccessibilityAction("Move down") { step(1) })
+        }.pointerInput(id) {
+            var dragged = 0f
+            detectDragGestures(onDragStart = { dragged = 0f }) { change, amount ->
+                change.consume()
+                dragged += amount.y
+                val height = listState.layoutInfo.visibleItemsInfo.firstOrNull { it.key == id }?.size ?: return@detectDragGestures
+                if (dragged > height / 2f && step(1)) dragged -= height
+                else if (dragged < -height / 2f && step(-1)) dragged += height
+            }
+        },
+        contentAlignment = Alignment.Center,
+    ) { Text("≡", color = Hud.Muted, fontSize = 24.sp) }
 }
 
 private fun label(s: EntryState) = when (s) {

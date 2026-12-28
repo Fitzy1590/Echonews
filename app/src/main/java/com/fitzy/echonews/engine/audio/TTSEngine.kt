@@ -18,10 +18,12 @@ class TTSEngine(
 ) {
     private val mutex = Mutex()
 
-    suspend fun synthesizeStory(entryId: String, text: String): List<File> = mutex.withLock {
+    /** [onChunk] gets each file as soon as it is ready, with the total number of chunks. */
+    suspend fun synthesizeStory(entryId: String, text: String, onChunk: suspend (Int, Int, File) -> Unit = { _, _, _ -> }): List<File> = mutex.withLock {
         val dir = File(cacheDir, entryId).apply { mkdirs() }
         val dsp = if (clarity()) SpeechDsp() else null
-        TextChunker.chunk(text).mapIndexed { i, chunk ->
+        val chunks = TextChunker.chunk(text, firstMax = FIRST_CHUNK_CHARS)
+        chunks.mapIndexed { i, chunk ->
             File(dir, "$i.wav").also { f ->
                 if (!f.exists() || f.length() == 0L) {
                     val raw = File(dir, "$i.part")
@@ -30,9 +32,12 @@ class TTSEngine(
                         finish(dsp, raw, f)
                     } finally { raw.delete() }
                 }
+                onChunk(i, chunks.size, f)
             }
         }.also { if (it.isEmpty()) error("No speakable text") }
     }
+
+    private companion object { const val FIRST_CHUNK_CHARS = 500 }
 
     /** Processed float audio; audio the reader cannot parse, or clarity off, is kept as the engine made it. */
     private suspend fun finish(dsp: SpeechDsp?, raw: File, out: File) = withContext(Dispatchers.Default) {

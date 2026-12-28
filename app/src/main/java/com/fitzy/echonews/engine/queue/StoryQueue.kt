@@ -22,6 +22,13 @@ class StoryQueue(initial: List<QueueEntry> = emptyList()) {
     fun indexOf(id: String): Int = list.indexOfFirst { it.id == id }
     fun remove(id: String): Boolean = list.removeAll { it.id == id }
     fun clear() = list.clear()
+    /** Puts the entry at [to] (clamped); false when nothing changed. */
+    fun move(id: String, to: Int): Boolean {
+        val from = indexOf(id); val at = to.coerceIn(0, maxOf(list.lastIndex, 0))
+        if (from < 0 || from == at) return false
+        list.add(at, list.removeAt(from))
+        return true
+    }
     fun setState(id: String, state: EntryState, detail: String? = null) {
         val i = indexOf(id); if (i >= 0) list[i] = list[i].copy(state = state, detail = detail)
     }
