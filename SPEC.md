@@ -35,7 +35,7 @@ Claims are tagged ESTABLISHED, PLAUSIBLE, UNCERTAIN or UNKNOWN. Evidence is in `
 
 ## F4 Speech engines (`engine/audio/TTSEngine.kt`)
 - **F4-AC1 (Built)** Given System TTS, the default, When Play Story is tapped, Then speech is synthesized to files and playback starts.
-- **F4-AC2 (New)** Given a downloaded Sherpa-ONNX voice, When selected, Then synthesis runs on the phone with no network.
+- **F4-AC2 (Built, Piper voice amy, not run on a phone)** Given a downloaded Sherpa-ONNX voice, When selected, Then synthesis runs on the phone with no network.
 - **F4-AC3 (New)** Given a VoiceStudio address, When selected, Then the app sends `POST /v1/audio/speech` and accepts WAV. Default `http://localhost:3900`.
 - **F4-AC4 (New)** Given any VoiceStudio host other than `localhost` or `127.0.0.1`, Then `https` is required, and the user is told once that article text leaves the phone.
 - **F4-AC5 (Change)** Given the chosen engine fails, When synthesizing, Then the app tries the next available engine, then marks the story failed and moves on. Today there is one engine, and a failed System TTS start is remembered until the app restarts.
@@ -64,7 +64,7 @@ Removed from v3: the OpenAI cloud provider. The new brief lists local engines on
 - **F6-AC6 (Built)** Spacing uses 4, 8, 16, 24 and 32dp only.
 - **F6-AC8 (Built)** Clear all asks for confirmation.
 - **F1-AC8 (Built)** Given no network and a saved copy of a feed or article, Then the saved copy is used.
-- **F6-AC7 (New)** Given a queue of two or more, Then stories can be reordered with a handle of at least 44dp.
+- **F6-AC7 (Built)** Given a queue of two or more, Then stories can be reordered with a handle of at least 44dp.
 
 ## F7 Canonical URL resolver (`engine/news/CanonicalUrlResolver.kt`)
 - **F7-AC1 (Built)** Given a Google News item, When opened or queued, Then the resolver finds the publisher's own feed from its homepage, matches the story by title (Jaccard 0.85 or more), and returns the publisher's `https` link.
@@ -114,3 +114,7 @@ Order: resample to 48 kHz, warmth shelf, presence FIR, de-esser, limiter. It run
 
 ## Out of scope
 iOS, accounts, sync, podcasts, publisher logins, cloud TTS.
+
+## F11 Updates and diagnostics
+- **F11-AC1** Given a newer release on GitHub with an APK, When the app opens (at most once a day) or the user taps Check for updates, Then it offers to download it, verifies the digest and package name, and opens Android's installer.
+- **F11-AC2** Given diagnostics off (the default), Then no log line is built. When on, lines are kept in memory with secrets redacted, and Export Diagnostic Package writes one text file.

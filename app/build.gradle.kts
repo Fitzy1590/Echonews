@@ -13,6 +13,7 @@ android {
         targetSdk = 36
         versionCode = 2
         versionName = "0.2.0"
+        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") } // phones only
     }
     // The release key lives outside the repository; its location and password come from the environment.
     val keystore = System.getenv("ECHONEWS_KEYSTORE")
@@ -29,6 +30,7 @@ android {
             signingConfig = signingConfigs.findByName("release")
         }
     }
+    packaging { jniLibs { excludes += listOf("**/libonnxruntime4j_jni.so", "**/libsherpa-onnx-c-api.so", "**/libsherpa-onnx-cxx-api.so") } }
     compileOptions { sourceCompatibility = JavaVersion.VERSION_17; targetCompatibility = JavaVersion.VERSION_17 }
     buildFeatures { compose = true; buildConfig = true }
     testOptions { unitTests.isReturnDefaultValues = true }
@@ -38,6 +40,7 @@ kotlin { compilerOptions { jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarg
 
 dependencies {
     implementation("org.jsoup:jsoup:1.18.1")
+    implementation("com.github.k2-fsa:sherpa-onnx:v1.12.14")
     implementation(platform("androidx.compose:compose-bom:2025.10.01"))
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.foundation:foundation")

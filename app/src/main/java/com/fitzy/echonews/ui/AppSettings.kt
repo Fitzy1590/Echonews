@@ -34,6 +34,9 @@ fun AppSettings(app: EchoNewsApp) {
     var status by remember { mutableStateOf("") }
     var busy by remember { mutableStateOf(false) }
     var logging by remember { mutableStateOf(app.log.enabled) }
+    var offline by remember { mutableStateOf(app.prefs.getBoolean("offline_voice", false)) }
+    var installed by remember { mutableStateOf(app.sherpa.installed) }
+    fun useOffline(on: Boolean) { offline = on; app.prefs.edit().putBoolean("offline_voice", on).apply() }
 
     fun attempt(failure: String, block: suspend () -> Unit) {
         busy = true
@@ -86,6 +89,13 @@ fun AppSettings(app: EchoNewsApp) {
                     }
                 }, primary = true)
             }
+            if (!installed) HudButton("Download offline voice (about 65 MB)", {
+                if (!busy) attempt("Voice download failed") {
+                    app.sherpa.download { status = "Voice ${(it * 100).toInt()}%" }
+                    installed = true; useOffline(true); status = "Offline voice is on for new stories"
+                }
+            })
+            else HudChip("Offline voice " + if (offline) "on" else "off", offline, { useOffline(!offline) }, Hud.Cyan)
             HudChip("Diagnostics " + if (logging) "on" else "off", logging, {
                 logging = !logging; app.log.enabled = logging; app.prefs.edit().putBoolean("diagnostics", logging).apply()
             }, Hud.Amber)

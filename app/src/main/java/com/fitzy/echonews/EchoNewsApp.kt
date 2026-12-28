@@ -14,6 +14,7 @@ import com.fitzy.echonews.engine.news.FeedAggregator
 import com.fitzy.echonews.ui.Hud
 import com.fitzy.echonews.ui.Palettes
 import com.fitzy.echonews.update.Updater
+import com.fitzy.echonews.voice.SherpaVoice
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -32,10 +33,14 @@ class EchoNewsApp : Application() {
         log.enabled = prefs.getBoolean("diagnostics", false)
         File(cacheDir, "tts").deleteRecursively() // audio cut with the old chunk sizes
     }
+    val sherpa by lazy { SherpaVoice(File(filesDir, "voice")) }
     /** VoiceStudio first when an address is saved, then the phone's own voice (F4-AC5). */
     private fun voices(): FallbackTtsProvider {
         val system = SystemTtsProvider(this)
-        return FallbackTtsProvider { listOfNotNull(prefs.getString("voice_url", null)?.let { VoiceStudioProvider(it) }, system) }
+        return FallbackTtsProvider {
+            listOfNotNull(prefs.getString("voice_url", null)?.let { VoiceStudioProvider(it) },
+                sherpa.takeIf { prefs.getBoolean("offline_voice", false) && it.installed }, system)
+        }
     }
     val controller by lazy {
         PlaylistController(this, scope, TTSEngine(voices(), File(cacheDir, "tts2"), { prefs.getBoolean("clarity", true) }), loader,
