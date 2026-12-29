@@ -1,6 +1,7 @@
 package com.fitzy.echonews.engine.diag
 
 private val secrets = listOf(
+    Regex("sk-ant-[\\w-]+") to "[REDACTED]",
     Regex("(?i)\\b(bearer|basic)\\s+[\\w.~+/=-]+") to "$1 [REDACTED]",
     Regex("(?i)\\b(swid|espn_s2|api[_-]?key|token|secret|passw(or)?d|passkey|cookie|authorization)([\"']?\\s*[=:]\\s*[\"']?)(?!bearer|basic)[^\\s;,&\"']+") to "$1$3[REDACTED]",
     Regex("(?i)(https?://)[^/\\s:@]+:[^/\\s@]+@") to "$1[REDACTED]@",

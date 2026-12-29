@@ -11,6 +11,8 @@ import com.fitzy.echonews.engine.audio.QueueStore
 import com.fitzy.echonews.engine.audio.SystemTtsProvider
 import com.fitzy.echonews.engine.audio.TTSEngine
 import com.fitzy.echonews.engine.news.FeedAggregator
+import com.fitzy.echonews.engine.summary.Summarizer
+import com.fitzy.echonews.engine.summary.SummaryModel
 import com.fitzy.echonews.ui.Hud
 import com.fitzy.echonews.ui.Palettes
 import com.fitzy.echonews.update.Updater
@@ -32,6 +34,9 @@ class EchoNewsApp : Application() {
         super.onCreate(); Hud.palette = Palettes.byId(prefs.getString("theme", null))
         log.enabled = prefs.getBoolean("diagnostics", false)
         File(cacheDir, "tts").deleteRecursively() // audio cut with the old chunk sizes
+    }
+    val summarizer by lazy {
+        Summarizer(scope, loader::load, { prefs.getString("claude_key", null) }, { SummaryModel.byId(prefs.getString("summary_model", null)) })
     }
     val sherpa by lazy { SherpaVoice(File(filesDir, "voice")) }
     /** VoiceStudio first when an address is saved, then the phone's own voice (F4-AC5). */

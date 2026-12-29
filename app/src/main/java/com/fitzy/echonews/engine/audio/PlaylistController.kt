@@ -15,7 +15,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.fitzy.echonews.engine.audio.dsp.Wav
 import com.fitzy.echonews.components.reader.ArticleLoader
 import com.fitzy.echonews.components.reader.Loaded
+import com.fitzy.echonews.engine.news.Extraction
 import com.fitzy.echonews.engine.news.FeedItem
+import com.fitzy.echonews.engine.summary.isSummary
+import com.fitzy.echonews.engine.summary.spokenSummary
 import com.fitzy.echonews.engine.queue.EntryState
 import com.fitzy.echonews.engine.queue.QueueEntry
 import com.fitzy.echonews.engine.queue.StoryQueue
@@ -273,11 +276,14 @@ class PlaylistController(
     private suspend fun prepare(e: QueueEntry) {
         setState(e.id, EntryState.PREPARING)
         try {
-            when (val l = loader.load(e.item)) {
+            val source = if (e.item.isSummary) // the text is already here; nothing to download
+                Loaded.Article(e.item.link, Extraction.Ok(e.item.title, null, "", spokenSummary(e.item.title, e.item.summary)))
+            else loader.load(e.item)
+            when (val l = source) {
                 is Loaded.FullWeb -> { setState(e.id, EntryState.NEEDS_WEB, l.reason); announceSkip(e, l.reason); return }
                 is Loaded.Article -> {
                     val a = l.article
-                    val speech = ArticleSanitizer.normalizeSpeech(a.title.trimEnd('.') + ".\n" + a.text)
+                    val speech = ArticleSanitizer.normalizeSpeech(if (e.item.isSummary) a.text else a.title.trimEnd('.') + ".\n" + a.text)
                     var back = resume?.takeIf { it.storyId == e.id } // position saved before the app closed
                     // Play from the first chunk, unless a later story is already in the playlist or a saved position is due.
                     val early = back == null && queue.entries.dropWhile { it.id != e.id }.drop(1).none { it.id in chunkCounts }

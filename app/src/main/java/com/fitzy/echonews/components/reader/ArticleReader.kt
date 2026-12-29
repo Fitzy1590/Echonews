@@ -24,6 +24,7 @@ import com.fitzy.echonews.ui.HudButton
 import com.fitzy.echonews.ui.HudChip
 import com.fitzy.echonews.engine.news.FeedItem
 import com.fitzy.echonews.engine.news.AdBlocker
+import com.fitzy.echonews.engine.summary.Summarizer
 
 private fun css(argb: Long) = "#%06X".format(argb and 0xFFFFFF)
 
@@ -36,32 +37,35 @@ h1{font-size:1.4em;line-height:1.3}img{display:block;width:100%;height:auto;bord
 /** Clean Reader (JS disabled, text-only HTML) with a one-tap Full Web toggle (SPEC F2). */
 @Composable
 fun ArticleReader(
-    item: FeedItem, startInWeb: Boolean, loader: ArticleLoader,
-    onPlay: () -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
+    item: FeedItem, startInWeb: Boolean, startInSummary: Boolean, loader: ArticleLoader, summarizer: Summarizer,
+    onPlaySummary: (String) -> Unit, onPlay: () -> Unit, onAdd: () -> Unit, onBack: () -> Unit, modifier: Modifier = Modifier,
 ) {
     var loaded by remember(item.guid) { mutableStateOf<Loaded?>(null) }
     var web by remember(item.guid) { mutableStateOf(startInWeb) }
+    var summary by remember(item.guid) { mutableStateOf(startInSummary) }
     LaunchedEffect(item.guid) { loaded = loader.load(item) }
     val l = loaded
     val fallback = l as? Loaded.FullWeb
-    val showWeb = web || fallback != null
+    val showWeb = !summary && (web || fallback != null)
     Column(modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Back", onBack)
-            HudChip("Clean", !showWeb, { if (fallback == null) web = false }, Hud.Emerald)
-            HudChip("Web", showWeb, { web = true }, Hud.Emerald)
+            HudChip("Clean", !showWeb && !summary, { summary = false; if (fallback == null) web = false }, Hud.Emerald)
+            HudChip("Web", showWeb, { summary = false; web = true }, Hud.Emerald)
+            HudChip("AI Summary", summary, { summary = true }, Hud.Emerald)
         }
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             HudButton("Play Story", onPlay, primary = true)
             HudButton("Add to Playlist", onAdd)
         }
-        when {
+        if (!summary) when {
             l == null && !startInWeb -> Text("Loading article…", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
             fallback != null -> Text("Reader unavailable: ${fallback.reason}. Showing the original page.", color = Hud.Amber, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
             l is Loaded.Article && l.article.byline != null -> Text(l.article.byline!!, color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp, modifier = Modifier.padding(horizontal = 16.dp))
         }
         Box(Modifier.fillMaxSize()) {
             when {
+                summary -> SummaryView(item, summarizer, onPlaySummary)
                 showWeb -> FullWebView((l as? Loaded.Article)?.url ?: fallback?.url ?: item.link)
                 l is Loaded.Article -> CleanWebView(page(l.article.html))
             }

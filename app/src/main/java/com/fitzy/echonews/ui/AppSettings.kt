@@ -5,6 +5,9 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.Modifier
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -24,7 +27,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-/** Header button with updates and diagnostics; also checks for a new version once a day. */
+/** Header button with speed, AI summary, updates and diagnostics; also checks for a new version once a day. */
 @Composable
 fun AppSettings(app: EchoNewsApp) {
     val context = LocalContext.current
@@ -77,7 +80,8 @@ fun AppSettings(app: EchoNewsApp) {
     HudButton("Settings", { open = true })
     if (open) AlertDialog(onDismissRequest = { open = false },
         title = { Text("Version ${BuildConfig.VERSION_NAME}") },
-        text = { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        text = { Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            SummarySettings(app)
             val release = found
             if (release == null) HudButton("Check for updates", { if (!busy) check() })
             else {
