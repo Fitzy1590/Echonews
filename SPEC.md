@@ -105,6 +105,13 @@ Order: resample to 48 kHz, warmth shelf, presence FIR, de-esser, limiter. It run
 - **F10-AC5** Given the earlier story was removed, When Undo is tapped, Then that entry is skipped.
 - **F10-AC6** Automatic moves to the next story are not jumps.
 
+## F12 AI summaries (`engine/summary/`, Built, not run on a phone)
+- **F12-AC1** Given a story in the list or reader, When the user taps AI Summary, Then main points, key facts and takeaways are shown. It needs the user's own Claude API key, saved in Settings.
+- **F12-AC2** Given a paywalled or unreadable page, no key, a refusal or a cut-off answer, Then the reason is shown and no partial summary.
+- **F12-AC3** Given a summary, When Play summary is tapped, Then it is queued as its own story and read by the chosen speech engine.
+- **F12-AC4** Given Settings, When a speed is chosen, Then playback of summaries and stories uses it (one shared value with the player bar).
+- **F12-AC5** The key is kept in app-private storage, never backed up, never logged. Model: Opus (default), Sonnet or Haiku.
+
 ## Non-functional
 - **NF1** Cached audio plays without a network.
 - **NF2 (New)** Diagnostic logging is off by default. One tap exports a `.txt` with secrets shown as `[REDACTED]`.
@@ -114,6 +121,8 @@ Order: resample to 48 kHz, warmth shelf, presence FIR, de-esser, limiter. It run
 
 ## Out of scope
 iOS, accounts, sync, podcasts, publisher logins, cloud TTS.
+
+The one paid online service is the Claude API, used only when the user adds a key and taps AI Summary (F12). It is called over plain HTTPS, with no SDK.
 
 ## F11 Updates and diagnostics
 - **F11-AC1** Given a newer release on GitHub with an APK, When the app opens (at most once a day) or the user taps Check for updates, Then it offers to download it, verifies the digest and package name, and opens Android's installer.

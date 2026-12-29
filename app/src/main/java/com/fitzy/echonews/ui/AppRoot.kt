@@ -36,6 +36,7 @@ import com.fitzy.echonews.engine.news.DefaultFeeds
 import com.fitzy.echonews.engine.news.FeedItem
 import com.fitzy.echonews.engine.news.customFeedUrl
 import com.fitzy.echonews.engine.news.mergeRefresh
+import com.fitzy.echonews.engine.summary.summaryItem
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -47,7 +48,7 @@ import org.json.JSONArray
 private sealed interface Route {
     data object Home : Route
     data object Queue : Route
-    data class Reader(val item: FeedItem, val web: Boolean) : Route
+    data class Reader(val item: FeedItem, val web: Boolean, val summary: Boolean = false) : Route
 }
 
 private fun loadCustom(p: android.content.SharedPreferences): List<String> = runCatching {
@@ -129,9 +130,11 @@ fun AppRoot(app: EchoNewsApp) {
                     } ?: false },
                     onRemoveFeed = { u -> custom = custom - u; app.prefs.edit().putString("custom_feeds", JSONArray(custom).toString()).apply(); load("Custom") },
                     onOpen = { route = Route.Reader(it, false) }, onPlay = { c.playNow(it) }, onAdd = { c.enqueue(it); banner = "Added to playlist" },
+                    onSummary = { route = Route.Reader(it, false, summary = true) },
                     onImport = { importOpml.launch(arrayOf("*/*")) }, onExport = { exportOpml.launch("echonews.opml") })
                 Route.Queue -> QueueScreen(c, app.prefs, onOpenWeb = { route = Route.Reader(it, true) }, onBack = { route = Route.Home })
-                is Route.Reader -> ArticleReader(r.item, r.web, app.loader, onPlay = { c.playNow(r.item) },
+                is Route.Reader -> ArticleReader(r.item, r.web, r.summary, app.loader, app.summarizer,
+                    onPlaySummary = { c.playNow(summaryItem(r.item, it)) }, onPlay = { c.playNow(r.item) },
                     onAdd = { c.enqueue(r.item); banner = "Added to playlist" }, onBack = { route = Route.Home })
             }
         }

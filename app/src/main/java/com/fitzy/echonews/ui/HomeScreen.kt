@@ -6,6 +6,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,11 +36,12 @@ private fun age(ms: Long?): String {
     return when { m < 1 -> "now"; m < 60 -> "${m}m"; m < 1440 -> "${m / 60}h"; else -> "${m / 1440}d" }
 }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun HomeScreen(
     category: String, onCategory: (String) -> Unit, items: List<FeedItem>?, loading: Boolean, error: String?,
     customFeeds: List<String>, onRefresh: () -> Unit, onAddFeed: (String) -> Boolean, onRemoveFeed: (String) -> Unit,
-    onOpen: (FeedItem) -> Unit, onPlay: (FeedItem) -> Unit, onAdd: (FeedItem) -> Unit,
+    onOpen: (FeedItem) -> Unit, onPlay: (FeedItem) -> Unit, onAdd: (FeedItem) -> Unit, onSummary: (FeedItem) -> Unit,
     onImport: () -> Unit, onExport: () -> Unit, modifier: Modifier = Modifier,
 ) {
     var dialog by remember { mutableStateOf(false) }
@@ -71,8 +74,9 @@ fun HomeScreen(
                 ) {
                     Text(s.title, color = Hud.Fg, fontFamily = Hud.Head, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold, fontSize = 16.sp, maxLines = 4)
                     Text(listOfNotNull(s.sourceName, age(s.publishedAt).ifEmpty { null }).joinToString(" · "), color = Hud.Muted, fontFamily = Hud.Mono, fontSize = 12.sp)
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         HudButton("Play Story", { onPlay(s) }, primary = true)
+                        HudButton("AI Summary", { onSummary(s) })
                         HudButton("Add to Playlist", { onAdd(s) })
                     }
                 }

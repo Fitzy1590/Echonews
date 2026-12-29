@@ -38,7 +38,9 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.fitzy.echonews.engine.audio.PlaylistController
 
-private val SPEEDS = listOf(1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f)
+internal val SPEEDS = listOf(1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f)
+
+internal fun speedLabel(speed: Float) = "%.2fx".format(speed).replace(".00x", ".0x").replace(Regex("(\\.\\d)0x"), "$1x")
 
 @Composable
 fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier = Modifier) {
@@ -80,7 +82,7 @@ fun PlayerBar(c: PlaylistController, onOpenQueue: () -> Unit, modifier: Modifier
             ) { Canvas(Modifier.size(20.dp)) { if (playing) pauseGlyph(Hud.OnEmerald) else playGlyph(Hud.OnEmerald) } }
             GlyphButton("Next story", false, { c.nextStory() }) { stepGlyph(it, forward = true) }
             Box(Modifier.weight(1f))
-            HudChip("%.2fx".format(speed).replace(".00x", ".0x").replace(Regex("(\\.\\d)0x"), "$1x"), false, {
+            HudChip(speedLabel(speed), false, {
                 c.setSpeed(SPEEDS[(SPEEDS.indexOfFirst { it >= speed - 0.01f }.let { if (it < 0) 0 else it } + 1) % SPEEDS.size])
             }, Hud.Amber)
             HudChip(sleep?.let { "sleep $it" } ?: "sleep", sleep != null, {
